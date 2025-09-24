@@ -237,7 +237,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     await updatePic(u, p, selected, a);
                     if (!mounted) return;
                     Navigator.pop(context);
-                    setState(() => _userFuture = fetchUserData());
+                    // Séparer l'opération async du setState()
+                    final newUserFuture = fetchUserData();
+                    setState(() => _userFuture = newUserFuture);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Photo mise à jour')));
                   },
                   child: CircleAvatar(
@@ -600,7 +602,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   final res = await followUserApi(target);
                                   if (res['success'] == true) {
                                     await NotificationService.showFollowNotification(target);
-                                    setState(() => _statsFuture = fetchUserStats());
+                                    // Séparer l'opération async du setState()
+                                    final newStatsFuture = fetchUserStats();
+                                    setState(() => _statsFuture = newStatsFuture);
                                     if (!mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Vous suivez maintenant $target')));
                                   } else {
@@ -650,7 +654,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 final target = controller.text.trim();
                                 final res = await unfollowUserApi(target);
                                 if (res['success'] == true) {
-                                  setState(() => _statsFuture = fetchUserStats());
+                                  // Séparer l'opération async du setState()
+                                  final newStatsFuture = fetchUserStats();
+                                  setState(() => _statsFuture = newStatsFuture);
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Désabonné de $target')));
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible: ${res['message']}')));
