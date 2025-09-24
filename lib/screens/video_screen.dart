@@ -6,6 +6,7 @@ import 'package:_3ilm_nafi3/constants.dart';
 import 'package:_3ilm_nafi3/models/uploader.dart';
 import 'package:_3ilm_nafi3/screens/metadata.dart';
 import 'package:_3ilm_nafi3/screens/user_profile_page.dart';
+import 'package:_3ilm_nafi3/widgets/robust_profile_image.dart';
 // ...existing imports...
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -341,17 +342,12 @@ class _VideoPageState extends State<VideoPage> {
                       ),
                     );
                   },
-                  child: CircleAvatar(
+                  child: RobustProfileImage(
+                    profilePic: widget.uploader.profilePic,
                     radius: 25,
                     backgroundColor: Colors.black,
-                    child: (widget.uploader.profilePic == null || widget.uploader.profilePic == "0")
-                        ? Icon(Icons.person, color: Colors.white, size: 30)
-                        : null,
-                    backgroundImage: (widget.uploader.profilePic != null && widget.uploader.profilePic != "0")
-                        ? AssetImage(
-                            "assets/images/small_profiles/profile${widget.uploader.profilePic}.PNG",
-                          )
-                        : null,
+                    iconColor: Colors.white,
+                    iconSize: 30,
                   ),
                 ),
                 IconButton(

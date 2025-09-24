@@ -8,6 +8,7 @@ import 'package:_3ilm_nafi3/screens/myvideos.dart';
 import 'package:_3ilm_nafi3/screens/splash_screen.dart';
 import 'package:_3ilm_nafi3/screens/upload_page_v2.dart';
 import 'package:_3ilm_nafi3/services/notification_service.dart';
+import 'package:_3ilm_nafi3/widgets/robust_profile_image.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -512,17 +513,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: green, width: 2),
                               ),
-                              child: CircleAvatar(
-                                radius: 48,
+                              child: RobustClippedProfileImage(
+                                profilePic: pic,
+                                size: 92,
                                 backgroundColor: Colors.white,
-                                child: pic != "0"
-                                    ? ClipOval(
-                                        child: Image.asset(
-                                          "assets/images/small_profiles/profile$pic.PNG",
-                                          width: 92, height: 92, fit: BoxFit.cover,
-                                        ),
-                                      )
-                                    : const Icon(Icons.person, color: Color(0xFF133434), size: 48),
+                                iconColor: const Color(0xFF133434),
+                                iconSize: 48,
                               ),
                             ),
                             Material(
