@@ -77,6 +77,70 @@ Future<Map<String, int>> fetchUserStats() async {
   return {'likes': 0, 'followers': 0, 'following': 0};
 }
 
+// -------------------- Fonction de déconnexion robuste --------------------
+Future<void> performLogout(BuildContext context) async {
+  // Afficher loading indicator simple
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return const Center(child: CircularProgressIndicator());
+    },
+  );
+
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    
+    // Nettoyer TOUTES les données utilisateur
+    await Future.wait([
+      prefs.remove("loggedID"),
+      prefs.remove("admin"), 
+      prefs.remove("username"),
+      prefs.remove("email"),
+      prefs.remove("profilePic"),
+      prefs.remove("userRole"),
+      // Ajouter d'autres clés si nécessaire
+    ]);
+    
+    if (!context.mounted) return;
+    Navigator.pop(context); // Fermer loading
+    
+    // Navigation vers login avec clear de la stack
+    Navigator.pushNamedAndRemoveUntil(
+      context, 
+      "/login", 
+      (route) => false, // Supprimer toutes les routes précédentes
+    );
+    
+    // Message de confirmation
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Vous êtes déconnecté'),
+        backgroundColor: Colors.green,
+      ),
+    );
+    
+  } catch (e) {
+    if (!context.mounted) return;
+    Navigator.pop(context); // Fermer loading
+    
+    // Afficher erreur mais continuer la déconnexion
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Erreur lors de la déconnexion: $e'),
+        backgroundColor: Colors.orange,
+      ),
+    );
+    
+    // Forcer la navigation même en cas d'erreur
+    Navigator.pushNamedAndRemoveUntil(
+      context, 
+      "/login", 
+      (route) => false,
+    );
+  }
+}
+
 Future<Map<String, dynamic>> sendAddRequest(String targetUsername) async {
   final prefs = await SharedPreferences.getInstance();
   final userID = prefs.getString("loggedID");
@@ -342,12 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _greenButton(
                             icon: Icons.logout_rounded,
                             label: 'Se déconnecter',
-                            onTap: () async {
-                              final prefs = await SharedPreferences.getInstance();
-                              await prefs.remove("loggedID");
-                              if (!mounted) return;
-                              Navigator.pushReplacementNamed(context, "/login");
-                            },
+                            onTap: () => performLogout(context),
                           ),
                         ],
                       ),
@@ -697,12 +756,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _greenButton(
                           icon: Icons.logout_rounded,
                           label: 'Se déconnecter',
-                          onTap: () async {
-                            final prefs = await SharedPreferences.getInstance();
-                            await prefs.remove("loggedID");
-                            if (!mounted) return;
-                            Navigator.pushReplacementNamed(context, "/login");
-                          },
+                          onTap: () => performLogout(context),
                         ),
                         const SizedBox(height: 12),
                         _greenButton(
