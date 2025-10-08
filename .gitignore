@@ -10,6 +10,33 @@ coverage/
 build/
 **/GeneratedPluginRegistrant.*
 
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.local
+uploads/
+access.log
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files that shouldn't be in Git
+*.exe
+*.app
+*.dmg
+*.iso
+*.zip
+*.tar.gz
+
 # Android
 android/.gradle/
 android/app/release/
