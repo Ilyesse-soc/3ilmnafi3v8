@@ -74,6 +74,11 @@ Une application Flutter dédiée à la diffusion du savoir islamique bénéfique
 - Node.js (pour le backend)
 - PostgreSQL
 
+### ⚠️ Note importante sur les fichiers vidéo
+Les fichiers vidéo volumineux (>100MB) ne sont pas inclus dans ce repository GitHub en raison des limitations de taille. Pour obtenir les vidéos complètes :
+- Contactez [@Ilyesse-soc](https://github.com/Ilyesse-soc)
+- Ou utilisez vos propres vidéos en les plaçant dans `assets/videos/mp4/`
+
 ### Installation Flutter
 ```bash
 # Cloner le projet
