@@ -10,6 +10,15 @@ coverage/
 build/
 **/GeneratedPluginRegistrant.*
 
+# Large video files (too big for GitHub)
+assets/videos/mp4/
+assets/videos/*.mov
+assets/videos/*.mp4
+*.mp4
+*.mov
+*.avi
+*.mkv
+
 # Node.js
 node_modules/
 npm-debug.log*
