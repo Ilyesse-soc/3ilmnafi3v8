@@ -2,11 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/uploader.dart';
 import '../models/video.dart';
 import '../widgets/robust_network_image.dart';
-import 'video_screen.dart';
+import 'video_scroll_player.dart';
+
 
 /// Page pour afficher les vidéos d'une sous-catégorie spécifique
 class SubcategoryVideosPage extends StatefulWidget {
@@ -29,11 +30,21 @@ class _SubcategoryVideosPageState extends State<SubcategoryVideosPage> {
   List<Video> videos = [];
   bool isLoading = true;
   String? errorMessage;
+  List<String> seenVideos = [];
 
   @override
   void initState() {
     super.initState();
     _loadSubcategoryVideos();
+    _loadSeenVideos();
+  }
+
+  /// Charge les vidéos marquées comme vues
+  Future<void> _loadSeenVideos() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      seenVideos = prefs.getStringList('seen_videos') ?? [];
+    });
   }
 
   /// Récupère les vidéos filtrées par thème et sous-catégorie
@@ -186,7 +197,7 @@ class _SubcategoryVideosPageState extends State<SubcategoryVideosPage> {
                     )
                   : Column(
                       children: [
-                        // En-tête avec le nombre de vidéos
+                        // En-tête avec le nombre de vidéos et boutons d'affichage
                         Container(
                           margin: EdgeInsets.all(16),
                           padding: EdgeInsets.all(12),
@@ -195,20 +206,28 @@ class _SubcategoryVideosPageState extends State<SubcategoryVideosPage> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.orange.shade200),
                           ),
-                          child: Row(
+                          child: Column(
                             children: [
-                              Icon(Icons.video_library, color: Colors.orange),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  "${videos.length} vidéo${videos.length > 1 ? 's' : ''} disponible${videos.length > 1 ? 's' : ''}",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.orange.shade800,
+                              Row(
+                                children: [
+                                  Icon(Icons.video_library, color: Colors.orange),
+                                  SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      "${videos.length} vidéo${videos.length > 1 ? 's' : ''} disponible${videos.length > 1 ? 's' : ''}",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.orange.shade800,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
+                              
+                              SizedBox(height: 12),
+                              
+
                             ],
                           ),
                         ),
@@ -237,23 +256,40 @@ class _SubcategoryVideosPageState extends State<SubcategoryVideosPage> {
     );
   }
 
+  /// Lance le scroll horizontal
+  void _launchHorizontalScroll(Video video) async {
+    final startIndex = videos.indexWhere((v) => v.id == video.id);
+    
+    // Marquer la vidéo comme vue
+    if (!seenVideos.contains(video.id)) {
+      final prefs = await SharedPreferences.getInstance();
+      List<String> updatedSeenVideos = prefs.getStringList('seen_videos') ?? [];
+      updatedSeenVideos.add(video.id);
+      await prefs.setStringList('seen_videos', updatedSeenVideos);
+      
+      setState(() {
+        seenVideos = updatedSeenVideos;
+      });
+    }
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VideoScrollPlayer(
+          videos: videos,
+          initialIndex: startIndex >= 0 ? startIndex : 0,
+        ),
+      ),
+    ).then((_) => _loadSeenVideos()); // Recharger les vidéos vues au retour
+  }
+
+
+
   Widget _buildVideoCard(Video video) {
+    final isSeen = seenVideos.contains(video.id);
+    
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => VideoPage(
-              videoId: video.id,
-              videoUrl: video.videoUrl ?? '',
-              title: video.title,
-              uploader: Uploader.fromJson(video.uploader),
-              likeCount: video.likesCount,
-              refr: video.ref,
-            ),
-          ),
-        );
-      },
+      onTap: () => _launchHorizontalScroll(video),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -329,6 +365,46 @@ class _SubcategoryVideosPageState extends State<SubcategoryVideosPage> {
                   ),
                 ),
               ),
+              
+              // Indicateur "Vu"
+              if (isSeen)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.green,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 12,
+                        ),
+                        SizedBox(width: 2),
+                        Text(
+                          'Vu',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

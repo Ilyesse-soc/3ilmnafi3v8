@@ -12,9 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+
+import '../widgets/advanced_share_dialog.dart';
 
 class VideoPage extends StatefulWidget {
   final String videoId;
@@ -211,17 +212,61 @@ class _VideoPageState extends State<VideoPage> {
 
       final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/videos/${widget.videoId}');
       try {
+        print("🔍 [LIKE] Envoi requête: ${widget.videoId} -> $_likeCount likes");
+        
         final response = await http.put(
           url,
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({'likesCount': _likeCount}),
         );
 
+        print("🔍 [LIKE] Réponse: ${response.statusCode} - ${response.body}");
+
         if (response.statusCode != 200) {
-          print('Failed to update likes: ${response.statusCode}');
+          print('❌ Failed to update likes: ${response.statusCode} - ${response.body}');
+          
+          // Rollback en cas d'erreur
+          setState(() {
+            if (isFavorite) {
+              likedVideos.add(widget.videoId);
+              _likeCount++;
+            } else {
+              likedVideos.remove(widget.videoId);
+              _likeCount--;
+            }
+            isFavorite = !isFavorite;
+            prefs.setStringList('liked_videos', likedVideos);
+          });
+          
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Erreur lors du like. Réessayez.')),
+            );
+          }
+        } else {
+          print("✅ Like mis à jour avec succès");
         }
       } catch (e) {
-        print('Error updating like count: $e');
+        print('❌ Error updating like count: $e');
+        
+        // Rollback en cas d'erreur de connexion
+        setState(() {
+          if (isFavorite) {
+            likedVideos.add(widget.videoId);
+            _likeCount++;
+          } else {
+            likedVideos.remove(widget.videoId);
+            _likeCount--;
+          }
+          isFavorite = !isFavorite;
+          prefs.setStringList('liked_videos', likedVideos);
+        });
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Erreur de connexion. Réessayez.')),
+          );
+        }
       }
     } else {
       if (!mounted) return;
@@ -370,15 +415,26 @@ class _VideoPageState extends State<VideoPage> {
                   icon: Icon(Icons.share),
                   color: Colors.white,
                   onPressed: () {
-                    final String message =
-                        '${widget.title}\n📽️ Regarde ici : https://3ilmnafi3.digilocx.fr/uploads/${widget.videoUrl.split("/").last}';
-                    Share.share(message);
+                    // Nettoyer le nom d'utilisateur pour ne pas exposer le mot de passe
+                    final cleanUsername = widget.uploader.username.split(';')[0].replaceAll(RegExp(r'/'), '');
+                    
+                    // Affiche le dialog de partage avancé
+                    showAdvancedShareDialog(
+                      context,
+                      videoId: widget.videoId,
+                      videoTitle: widget.title,
+                      videoUrl: widget.videoUrl,
+                      uploaderName: cleanUsername,
+                    );
                   },
                 ),
+                // 📥 BOUTON DE TÉLÉCHARGEMENT
+                // Ce bouton déclenche le téléchargement de la vidéo sur le téléphone
                 IconButton(
-                  icon: Icon(Icons.download_rounded),
+                  icon: Icon(Icons.download_rounded), // Icône de téléchargement
                   color: Colors.white,
                   onPressed: () async {
+                    // Appel de la fonction de téléchargement commentée ci-dessous
                     _downloadVideo(context);
                   },
                 ),
@@ -390,9 +446,12 @@ class _VideoPageState extends State<VideoPage> {
     );
   }
 
+  /// 📥 SYSTÈME DE TÉLÉCHARGEMENT DE VIDÉOS
+  /// Cette fonction permet de télécharger une vidéo sur le téléphone de l'utilisateur
   Future<void> _downloadVideo(BuildContext context) async {
-    // Ask permission (Android)
     try {
+      // 🔐 ÉTAPE 1: Vérification des permissions (Android uniquement)
+      // Sur Android, on demande la permission d'accès au stockage externe
       if (Platform.isAndroid) {
         final status = await Permission.storage.request();
         if (!status.isGranted) {
@@ -401,44 +460,59 @@ class _VideoPageState extends State<VideoPage> {
         }
       }
 
+      // 🎯 ÉTAPE 2: Détermination de l'URL de la vidéo à télécharger
+      // Si on a une playlist, on prend la vidéo courante, sinon l'URL unique
       final url = widget.playlist != null && widget.playlist!.isNotEmpty
           ? widget.playlist![_currentIndex].videoUrl ?? widget.videoUrl
           : widget.videoUrl;
 
+      // 🌐 ÉTAPE 3: Préparation de la requête HTTP
+      // Construction de l'URL complète du serveur avec le nom du fichier
       final uri = Uri.parse('https://3ilmnafi3.digilocx.fr/uploads/${url.split('/').last}');
       final client = http.Client();
       final req = await client.get(uri);
 
+      // ✅ ÉTAPE 4: Vérification de la réponse du serveur
       if (req.statusCode != 200) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Échec du téléchargement (${req.statusCode})')));
         return;
       }
 
+      // 💾 ÉTAPE 5: Récupération des données binaires de la vidéo
       final bytes = req.bodyBytes;
 
+      // 📁 ÉTAPE 6: Détermination du répertoire de destination selon la plateforme
       Directory? dir;
       if (Platform.isAndroid) {
+        // Sur Android, on essaie d'abord le répertoire externe de l'app
         dir = await getExternalStorageDirectory();
-        // On some devices getExternalStorageDirectory returns app-specific dir; try Downloads
+        // Puis on tente le dossier Downloads public si accessible
         final downloads = Directory('/storage/emulated/0/Download');
         if (downloads.existsSync()) dir = downloads;
       } else if (Platform.isIOS) {
+        // Sur iOS, on utilise le répertoire Documents de l'app
         dir = await getApplicationDocumentsDirectory();
       } else {
+        // Autres plateformes (desktop, etc.)
         dir = await getApplicationDocumentsDirectory();
       }
 
+      // 🚨 ÉTAPE 7: Vérification de l'accès au répertoire
       if (dir == null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible d\'obtenir le répertoire de destination')));
         return;
       }
 
-      final fileName = url.split('/').last;
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsBytes(bytes);
+      // 💿 ÉTAPE 8: Écriture du fichier sur le disque
+      final fileName = url.split('/').last; // Extraction du nom du fichier
+      final file = File('${dir.path}/$fileName'); // Chemin complet du fichier
+      await file.writeAsBytes(bytes); // Écriture des données binaires
 
+      // 🎉 ÉTAPE 9: Confirmation du téléchargement réussi
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Téléchargé: ${file.path}')));
+      
     } catch (e) {
+      // ❌ ÉTAPE 10: Gestion des erreurs
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur téléchargement: $e')));
     }
   }

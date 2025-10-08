@@ -1,8 +1,12 @@
-// lib/constants/theme_subcategories.dart
+// Removed stray, incomplete array to fix syntax error.
 
 final Map<String, List<String>> themeSubcategories = {
   'Tawhid': [
     'L’intention',
+    'Al Iman (la foi)',
+    'Al Ihsaan (Bienfaisance)',
+    'Mécréance majeur',
+    'Mécréance mineur',
     'Définition du tawhid',
     'Tawhid de l’adoration',
     'Tawhid de la seigneurie',
@@ -13,8 +17,37 @@ final Map<String, List<String>> themeSubcategories = {
     'L’aveux et le désaveu',
     'Tawhid dans le coran',
     'Tawhid dans la Sunna',
+    'Autre',
   ],
+
+
+  'Science': [
+    "Intention",
+    "La vertu de la science",
+    "Le Minhaj Salaf",
+    "L'obligation de rechercher la science",
+    "La science utile et la science nuisible",
+    "Les conditions pour acquérir la science",
+    "Le comportement de l'étudiant en science",
+    "La sincérité dans la recherche de la science",
+    "L'action selon la science",
+    "Le danger de parler sans science",
+    "Les sources de la science religieuse",
+    "Le minhaj du Salaf dans la recherche et l'enseignement de la science",
+    "Les obstacles à l'acquisition de la science",
+    "La hiérarchie des sciences religieuses",
+    "Le rôle des savants",
+    "La transmission de la science et la préservation du savoir",
+    "Conseils",
+    "Repentir",
+    "Autre",
+  ],
+
+
+
+
   'Prière': [
+    'Intention',
     'Les ablutions',
     'Le ghusl (lavage)',
     'Le Tayammum',
@@ -29,7 +62,11 @@ final Map<String, List<String>> themeSubcategories = {
     'Salat Doha (jour montant)',
     'Salat al koussouf (éclipse)',
     'Prière du voyageur',
+    'Autre',
   ],
+
+
+
   'Ramadan': [
     'Les 10 dernières nuits',
     'Nuit du destin',
@@ -37,14 +74,23 @@ final Map<String, List<String>> themeSubcategories = {
     'Le Sahur',
     'La coupure du jeûne',
     'Prière de nuit pendant le ramadan',
+    'Autre',
   ],
+
+
+
+
   'Zakat': [
     'Al-Fitr (nourriture)',
     'Al-mal (argent)',
     'Différence entre zakat et sadaqah',
     'Erreurs courantes dans les zakat',
     'Nissab (seuil minimum)',
+    'Autre',
   ],
+
+
+
   'Hajj': [
     'Le grand pèlerinage (Hajj)',
     'Le petit pèlerinage (Omra)',
@@ -55,7 +101,12 @@ final Map<String, List<String>> themeSubcategories = {
     'Hajj de la Femme',
     'Récompense et mérite du hajj',
     'Les 10 premiers jours de Dhoul Hijja',
+    'Autre',
   ],
+
+
+
+
   'Le Coran': [
     'Récitation',
     'Tafsir (Exégèse)',
@@ -65,6 +116,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Ruqyah, le Coran et la guérison',
     'Mérite de la lecture du Coran',
     'Miracle linguistiques et scientifique du Coran',
+    'Autre',
   ],
   'La Sunna': [
     'Hadith Qudsi',
@@ -78,7 +130,11 @@ final Map<String, List<String>> themeSubcategories = {
     'Sunan Tirmidhi',
     'Sunan As sughra (Nasa’i)',
     'Sunan Ibn Maja',
+    'Autre',
   ],
+
+
+
   'Prophètes': [
     'Messagers',
     'Prophètes',
@@ -88,7 +144,10 @@ final Map<String, List<String>> themeSubcategories = {
     'Messager Moussa',
     'Messager Issa',
     'Différence entre Prophète et Messager',
+    'Autre',
   ],
+
+
   '73 Sectes': [
     'Al Ikhwan',
     'Khawarij',
@@ -101,7 +160,11 @@ final Map<String, List<String>> themeSubcategories = {
     'As soufiya',
     'Al isma’ilia Batiniya',
     'Al qur\'aniyyun',
+    'Mise en garde',
+    'Autre',
   ],
+
+
   'Compagnons': [
     'Définition de sahabi',
     'Les 10 promis au paradis',
@@ -111,7 +174,11 @@ final Map<String, List<String>> themeSubcategories = {
     'Ali Ibn Abu Talib',
     'Vertus des compagnons',
     'Les femmes parmi les compagnons',
+    'Autre',
   ],
+
+
+
   'Les innovations': [
     'Définition de l\'innovation',
     'Innovations en croyance',
@@ -120,12 +187,18 @@ final Map<String, List<String>> themeSubcategories = {
     'Bonne innovation ?',
     'Fêtes innové',
     'Réfuter les innovateurs',
+    'Autre',
   ],
+
+
   'Les Savants': [
     'Statut du savant en Islam',
     'Savants de la sunnah',
     'Les grands savants dans l’Islam',
+    'Autre',
   ],
+
+
   'La mort': [
     'Signe de la bonne/ mauvaise fin',
     'Ce qui profite au mort',
@@ -133,6 +206,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Ce qu’on dit à une personne mourante',
     'Deuil et condoléances',
     'Rites interdits',
+    'Autre',
   ],
   'La tombe': [
     'Al barzakh',
@@ -142,6 +216,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Châtiment de la tombe',
     'Questions des Anges',
     'Les interdictions autour des tombes',
+    'Autre',
   ],
   'Le jour dernier': [
     'Le rassemblement',
@@ -150,12 +225,14 @@ final Map<String, List<String>> themeSubcategories = {
     'Le paradis et l’enfer',
     'L’intercession',
     'Le sirat (pont)',
+    'Autre',
   ],
   'Les 4 Imams': [
     'Abou Hanifa',
     'Malik ibn Anas',
     'Ach chafi3i',
     'Ahmed ibn Hanbal',
+    'Autre',
   ],
   'Les Anges': [
     'Création des anges',
@@ -168,6 +245,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Les anges le jour du jugement',
     'Les anges et le nouveau né',
     'Amour pour les anges',
+    'Autre',
   ],
   'Les Djinns': [
     'Création des Djinns',
@@ -176,6 +254,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Protection contre les Djinns',
     'Ruqya',
     'Sorcellerie',
+    'Autre',
   ],
   'Les gens du livre': [
     'Torah (Moussa)',
@@ -186,6 +265,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Nourriture des gens du livre',
     'Conversion des gens du livre à l’islam',
     'Relation et comportement avec les gens du livre',
+    'Autre',
   ],
   '99 Noms': [
     'Mérite de les apprendre',
@@ -193,6 +273,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Noms liés à la miséricorde',
     'Noms liés à la connaissance',
     'Définition des noms parfaits',
+    'Autre',
   ],
   'Femmes': [
     'Statut de la femme en islam',
@@ -205,6 +286,7 @@ final Map<String, List<String>> themeSubcategories = {
     'La femme et l’héritage',
     'Comportement et pudeur',
     'L’habillement',
+    'Autre',
   ],
   'Voyage': [
     'Voyage licite/ illicite',
@@ -213,6 +295,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Prière du voyageur',
     'Voyage sans mahram (femme)',
     'Comportement du voyageur',
+    'Autre',
   ],
   'Signes': [
     'Dajjal',
@@ -224,6 +307,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Retour de Issa',
     'Signes majeurs',
     'Signes mineurs',
+    'Autre',
   ],
   'Adkars': [
     'Invocation prophétique authentique',
@@ -244,6 +328,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Avant un rapport',
     'Endettement',
     'Bon comportement dans l’invocation',
+    'Autre',
   ],
   'Mariage': [
     'Le tuteur',
@@ -262,20 +347,24 @@ final Map<String, List<String>> themeSubcategories = {
     'Résolution des conflits conjugaux',
     'Divorce',
     'Les mariages du Prophète et ses enseignements',
+    'Autre',
   ],
   '2 fêtes': [
     'Aïd Al adha',
     'Aïd Al Fitr',
+    'Autre',
   ],
   'Jours importants': [
     'Vendredi',
     '3arafat',
     '3achoura',
+    'Autre',
   ],
   'Hijra': [
     'Hijra du Prophète',
     'Hijra obligatoire',
     'Hijra recommandée',
+    'Autre',
   ],
   'Djihad': [
     'Jihad contre an nafs (âme)',
@@ -283,6 +372,7 @@ final Map<String, List<String>> themeSubcategories = {
     'Jihad contre les mécréants et hypocrites',
     'Jihad talab (offensif)',
     'Jihad difa’ (défensif)',
+    'Autre',
   ],
   'Gouverneurs musulmans': [
     'L’obéissance au gouverneur',
@@ -292,6 +382,7 @@ final Map<String, List<String>> themeSubcategories = {
     'L’ordre et la sécurité dans la shari’ah',
     'Jugement sur la critique publique des gouvernements',
     'Les dirigeants dans le Coran et la Sunna',
+    'Autre',
   ],
   'Transactions': [
     'Définition des transactions islamiques',
@@ -318,5 +409,6 @@ final Map<String, List<String>> themeSubcategories = {
     'Transactions avec non-musulmans',
     'Interdits du marché',
     'Droits du client et vendeur',
+    'Autre',
   ],
 };

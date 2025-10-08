@@ -86,73 +86,63 @@ Widget build(BuildContext context) {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Flexible(
-                                    child: ClickableThemeItem(
-                                      imagePath: 'assets/images/1.jpg',
-                                      text: themes[0],
-                                      routeName: '/page1',
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Navigator.pushNamed(context, '/page1');
+                                      },
+                                      child: ClickableThemeItem(
+                                        imagePath: 'assets/images/${themes_images[0]}', // 1.jpg pour Tawhid
+                                        text: themes[0], // Tawhid
+                                        routeName: '/page1',
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            ...List.generate(12, (index) {
-                              if (index != 11) {
-                                return Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
+                            ...List.generate((themes.length - 1 + 1) ~/ 2, (index) {
+                              final leftIndex = index * 2 + 1; // +1 pour ignorer Tawhid
+                              final rightIndex = leftIndex + 1;
+
+                              return Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    if (leftIndex < themes.length)
                                       Flexible(
-                                        child: ClickableThemeItem(
-                                          imagePath:
-                                              'assets/images/${index * 2 + 2}.jpg',
-                                          text: themes[index * 2 + 1],
-                                          routeName:
-                                              '/page${index * 2 + 2}',
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            _navigateToTheme(context, themes[leftIndex], leftIndex);
+                                          },
+                                          child: ClickableThemeItem(
+                                            imagePath: 'assets/images/${themes_images[leftIndex]}',
+                                            text: themes[leftIndex],
+                                            routeName: '/page${leftIndex + 1}',
+                                          ),
                                         ),
                                       ),
+                                    if (rightIndex < themes.length)
                                       Flexible(
-                                        child: ClickableThemeItem(
-                                          imagePath:
-                                              'assets/images/${index * 2 + 3}.jpg',
-                                          text: themes[index * 2 + 2],
-                                          routeName:
-                                              '/page${index * 2 + 3}',
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            _navigateToTheme(context, themes[rightIndex], rightIndex);
+                                          },
+                                          child: ClickableThemeItem(
+                                            imagePath: 'assets/images/${themes_images[rightIndex]}',
+                                            text: themes[rightIndex],
+                                            routeName: '/page${rightIndex + 1}',
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                return Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Flexible(
-                                        child: ClickableThemeItem(
-                                          imagePath:
-                                              'assets/images/${index * 2 + 2}.jpg',
-                                          text: themes[index * 2 + 1],
-                                          routeName:
-                                              '/page${index * 2 + 2}',
-                                        ),
-                                      ),
-                                      Flexible(
-                                        child: Container(
-                                          color: Colors.transparent,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
+                                      )
+                                    else
+                                      Flexible(child: Container()), // Espace vide si pas de thème à droite
+                                  ],
+                                ),
+                              );
                             }),
                           ],
                         ),
@@ -166,8 +156,11 @@ Widget build(BuildContext context) {
         ),
       ],
     ),
-  // Plus de bouton de partage ici
-    floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
   );
 }
+
+  void _navigateToTheme(BuildContext context, String theme, int index) {
+    // Navigation vers les routes /pageX définies dans main.dart
+    Navigator.pushNamed(context, '/page${index + 1}');
   }
+}

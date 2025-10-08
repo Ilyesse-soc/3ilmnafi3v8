@@ -183,4 +183,97 @@ class NotificationService {
       debugPrint("❌ Error showing submission notification: $e");
     }
   }
+
+  /// Notification quand un ami publie une nouvelle vidéo
+  static Future<void> showFriendNewVideoNotification(String friendUsername, String videoTitle) async {
+    try {
+      final initialized = await _ensureInitialized();
+      
+      if (!initialized) {
+        debugPrint("⚠️ Notification service failed to initialize, skipping notification");
+        return;
+      }
+
+      await _instance.show(
+        5,
+        '🎬 Nouvelle vidéo d\'ami !',
+        '$friendUsername a publié: "$videoTitle"',
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'friend_video_channel',
+            'Vidéos d\'amis',
+            channelDescription: 'Notifications quand vos amis publient de nouvelles vidéos',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+      );
+    } catch (e) {
+      debugPrint("❌ Error showing friend video notification: $e");
+    }
+  }
+
+  /// Notification de demande d'ami reçue
+  static Future<void> showFriendRequestReceivedNotification(String senderUsername) async {
+    try {
+      final initialized = await _ensureInitialized();
+      
+      if (!initialized) {
+        debugPrint("⚠️ Notification service failed to initialize, skipping notification");
+        return;
+      }
+
+      await _instance.show(
+        6,
+        '🤝 Nouvelle demande d\'ami !',
+        '$senderUsername vous a envoyé une demande d\'ami',
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'friend_request_received_channel',
+            'Demandes d\'amis reçues',
+            channelDescription: 'Notifications pour les demandes d\'amis reçues',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+      );
+    } catch (e) {
+      debugPrint("❌ Error showing friend request received notification: $e");
+    }
+  }
+
+  /// Notification de demande d'ami acceptée
+  static Future<void> showFriendRequestAcceptedNotification(String accepterUsername) async {
+    try {
+      final initialized = await _ensureInitialized();
+      
+      if (!initialized) {
+        debugPrint("⚠️ Notification service failed to initialize, skipping notification");
+        return;
+      }
+
+      await _instance.show(
+        7,
+        '✅ Demande d\'ami acceptée !',
+        '$accepterUsername a accepté votre demande d\'ami',
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'friend_request_accepted_channel',
+            'Demandes d\'amis acceptées',
+            channelDescription: 'Notifications quand vos demandes d\'amis sont acceptées',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+      );
+    } catch (e) {
+      debugPrint("❌ Error showing friend request accepted notification: $e");
+    }
+  }
 }

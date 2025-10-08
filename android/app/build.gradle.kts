@@ -1,50 +1,44 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keystore = java.util.Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) java.io.FileInputStream(f).use { load(it) }
-}
-
 android {
-    namespace = "com.ilmnafi3.app"          // ← TON packageId EXACT publié
+    namespace = "com.example.u_3ilm_nafi3"
     compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11.toString()
+    }
 
     defaultConfig {
-        applicationId = "com.ilmnafi3.app"  // ← identique
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.example.u_3ilm_nafi3"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions { jvmTarget = "17" }
-
-    signingConfigs {
-        create("release") {
-            keyAlias = (keystore["keyAlias"] ?: "") as String
-            keyPassword = (keystore["keyPassword"] ?: "") as String
-            storeFile = file((keystore["storeFile"] ?: "") as String)
-            storePassword = (keystore["storePassword"] ?: "") as String
-        }
-    }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }
 
-flutter { source = "../.." }
+flutter {
+    source = "../.."
+}

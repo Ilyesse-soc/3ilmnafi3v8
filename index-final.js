@@ -8,6 +8,8 @@ const themeRoutes = require("./routes/themeRoute");
 const userRoutes = require("./routes/userRoute");
 const uploadRoute = require('./routes/uploadRoute');
 const subcategoryRoutes = require('./routes/subcategoryRoute');
+const followRoute = require('./routes/followRoute'); // 👈 NOUVEAU
+const notificationRoute = require('./routes/notificationRoute'); // 👈 NOUVEAU
 const { connection, sequelize } = require("./config/postgressDB");
 const globalErrorMiddleware = require("./middleware/ErrorMiddleware");
 const ApiError = require("./utils/ApiError");
@@ -89,6 +91,8 @@ app.use("/api/themes", themeRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/upload", uploadRoute);
 app.use("/api", subcategoryRoutes);
+app.use("/api", followRoute); // 👈 NOUVEAU - Routes follow/unfollow
+app.use("/api", notificationRoute); // 👈 NOUVEAU - Routes notifications
 
 
 // global error handling midleware

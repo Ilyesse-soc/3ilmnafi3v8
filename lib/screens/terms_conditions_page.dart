@@ -17,7 +17,7 @@ class TermsAndConditionsPage extends StatelessWidget {
           elevation: 0,
           icon: Icon(Icons.share, color: Color(0xFF1C8B6C)),
           label: Text(
-            "Partager l’application",
+            "Partager l\'application",
             style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
           ),
           onPressed: () {
@@ -31,7 +31,7 @@ class TermsAndConditionsPage extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Partager l’application', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text('Partager l\'application', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     SizedBox(height: 12),
                     ElevatedButton.icon(
                       icon: Icon(Icons.ios_share, color: Colors.white),
@@ -79,32 +79,19 @@ class TermsAndConditionsPage extends StatelessWidget {
               ),
             ),
           ),
-          // Header avec logo et animation
+          // Header avec logo centré
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: Container(
               padding: EdgeInsets.symmetric(vertical: 32, horizontal: 16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: Colors.white,
-                    child: Image.asset("assets/images/logo.png", height: 32),
-                  ),
-                  SizedBox(width: 14),
-                  AnimatedDefaultTextStyle(
-                    duration: Duration(milliseconds: 600),
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [Shadow(color: Colors.black26, blurRadius: 4)],
-                    ),
-                    child: Text("À propos & Conditions"),
-                  ),
-                ],
+              child: Center(
+                child: CircleAvatar(
+                  radius: 35,
+                  backgroundColor: Colors.white,
+                  child: Image.asset("assets/images/logo.png", height: 50),
+                ),
               ),
             ),
           ),
@@ -152,7 +139,7 @@ class TermsAndConditionsPage extends StatelessWidget {
                                   Divider(thickness: 1.2, color: Color(0xFF1C8B6C)),
                                   SizedBox(height: 10),
                                   Text(
-                                    "« Élever la parole d’Allah »",
+                                    "« Élever la parole d'Allah »",
                                     style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w500,
@@ -168,17 +155,81 @@ class TermsAndConditionsPage extends StatelessWidget {
                                   ),
                                   SizedBox(height: 14),
                                   Text(
-                                    "3ilm Nafi3 est une application conçue, par la grâce d’Allah ﷻ, pour te permettre d’apprendre et surtout de mettre en pratique la science utile tirée de l’islam authentique : le Coran, la Sunna du Prophète ﷺ, selon la compréhension des pieux prédécesseurs.",
+                                    "3ilm Nafi3 est une application conçue, par la grâce d'Allah ﷻ, pour te permettre d'apprendre et surtout de mettre en pratique la science utile tirée de l'islam authentique : le Coran, la Sunna du Prophète ﷺ, selon la compréhension des pieux prédécesseurs.",
                                     style: TextStyle(fontSize: 16, color: Colors.black87),
                                   ),
                                   SizedBox(height: 14),
                                   Text(
-                                    "Une fonctionnalité de partage de vidéos a également été mise en place pour faciliter la transmission du savoir et espérer une sadaqa jariya (صدقة جارية) in shâ’ Allah.",
-                                    style: TextStyle(fontSize: 16),
+                                    "Une fonctionnalité de partage de vidéos a également été mise en place pour faciliter la transmission du savoir et espérer une sadaqa jariya (صدقة جارية) in shâ' Allah.",
+                                    style: TextStyle(fontSize: 16, color: Colors.black87),
+                                  ),
+                                  SizedBox(height: 18),
+                                  Container(
+                                    padding: EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFF1C8B6C).withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: Color(0xFF1C8B6C).withOpacity(0.3)),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          "النَّبِي ﷺ قَالَ:",
+                                          style: TextStyle(
+                                            fontSize: 18, 
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF1C8B6C),
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: 8),
+                                        Text(
+                                          "« بَلِّغُوا عَنِّي وَلَوْ آيَةً »",
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black87,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: 6),
+                                        Text(
+                                          "(رواه البخاري 3461)",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontStyle: FontStyle.italic,
+                                            color: Colors.grey[600],
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: 12),
+                                        Divider(color: Color(0xFF1C8B6C).withOpacity(0.5)),
+                                        SizedBox(height: 8),
+                                        Text(
+                                          "« Transmettez de moi, ne serait-ce qu'un verset. »",
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black87,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          "(Rapporté par al-Bukhari)",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontStyle: FontStyle.italic,
+                                            color: Colors.grey[600],
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                   SizedBox(height: 14),
                                   Text(
-                                    "🕋 Qu’Allah nous facilite et agrée nos œuvres.",
+                                    "🕋 Qu'Allah nous facilite et agrée nos œuvres.",
                                     style: TextStyle(fontSize: 16, color: Colors.black87),
                                   ),
                                   Text(
@@ -223,9 +274,9 @@ class TermsAndConditionsPage extends StatelessWidget {
                                     "🟢 Pour que votre vidéo soit validée :\n"
                                     "• Le savant et le(s) thème(s) doivent correspondre à la vidéo\n"
                                     "• La vidéo doit durer 3 minutes maximum\n"
-                                    "• Vous devez attendre la validation d’une vidéo avant d’en envoyer une autre\n\n"
+                                    "• Vous devez attendre la validation d'une vidéo avant d'en envoyer une autre\n\n"
                                     "🔴 Une vidéo sera refusée si :\n"
-                                    "• Elle contient le visage d’un savant n’autorisant pas sa diffusion\n"
+                                    "• Elle contient le visage d'un savant n'autorisant pas sa diffusion\n"
                                     "• Le savant ou le thème choisi ne correspond pas au contenu\n"
                                     "• La miniature est inappropriée",
                                     style: TextStyle(fontSize: 16),

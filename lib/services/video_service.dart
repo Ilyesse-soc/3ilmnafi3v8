@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/video.dart';
 import '../utils/subcategory_encoder.dart';
+import 'friends_service.dart';
 import 'notification_service.dart';
 import 'subcategory_api_service.dart';
 
@@ -243,6 +244,16 @@ class VideoService {
   /// Approuve une vidéo (admin)
   static Future<bool> approveVideo(String videoId, {String? adminMessage}) async {
     try {
+      // D'abord récupérer les détails de la vidéo
+      final videoResponse = await http
+          .get(Uri.parse('$baseUrl/videos/$videoId'))
+          .timeout(timeout);
+
+      Map<String, dynamic>? videoData;
+      if (videoResponse.statusCode == 200) {
+        videoData = jsonDecode(videoResponse.body);
+      }
+
       final response = await http
           .put(
             Uri.parse('$baseUrl/videos/$videoId'),
@@ -261,6 +272,13 @@ class VideoService {
           true,
           customMessage: adminMessage ?? "✅ Votre vidéo a été validée alhamdulillah !",
         );
+
+        // Notifier les amis de la nouvelle vidéo approuvée
+        if (videoData != null && videoData['title'] != null) {
+          await FriendsService.notifyFriendsOfNewVideo(videoData['title']);
+          debugPrint("🎬 Amis notifiés de la nouvelle vidéo: ${videoData['title']}");
+        }
+
         return true;
       } else {
         debugPrint("❌ Erreur approveVideo: ${response.statusCode}");

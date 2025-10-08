@@ -1,6 +1,9 @@
 import 'package:_3ilm_nafi3/screens/admin_page.dart';
 import 'package:_3ilm_nafi3/screens/admin_video_page.dart';
+import 'package:_3ilm_nafi3/screens/discover_islam_page.dart';
+// Make sure the file discover_islam_page.dart exists and contains a DiscoverIslamPage widget.
 import 'package:_3ilm_nafi3/screens/home_screen.dart';
+import 'package:_3ilm_nafi3/screens/lives_series_page.dart';
 import 'package:_3ilm_nafi3/screens/login_screen.dart';
 import 'package:_3ilm_nafi3/screens/register_screen.dart';
 import 'package:_3ilm_nafi3/screens/require_profile.dart';
@@ -48,73 +51,97 @@ class MyApp extends StatelessWidget {
               themeName: "Tawhid",
             ),
         '/page2': (context) => ThemeSubcategoriesPage(
-              themeName: "Prière",
+              themeName: "Science",
             ),
         '/page3': (context) => ThemeSubcategoriesPage(
-              themeName: "Ramadan",
+              themeName: "Prière",
             ),
         '/page4': (context) => ThemeSubcategoriesPage(
-              themeName: "Zakat",
+              themeName: "Ramadan",
             ),
         '/page5': (context) => ThemeSubcategoriesPage(
-              themeName: "Hajj",
+              themeName: "Zakat",
             ),
         '/page6': (context) => ThemeSubcategoriesPage(
-              themeName: "Le Coran",
+              themeName: "Hajj",
             ),
         '/page7': (context) => ThemeSubcategoriesPage(
-              themeName: "La Sunna",
+              themeName: "Le Coran",
             ),
         '/page8': (context) => ThemeSubcategoriesPage(
-              themeName: "Prophètes",
+              themeName: "La Sunna",
             ),
         '/page9': (context) => ThemeSubcategoriesPage(
-              themeName: "73 Sectes",
+              themeName: "Prophètes",
             ),
         '/page10': (context) => ThemeSubcategoriesPage(
-              themeName: "Compagnons",
+              themeName: "73 Sectes",
             ),
         '/page11': (context) => ThemeSubcategoriesPage(
-              themeName: "Les Savants",
+              themeName: "Compagnons",
             ),
         '/page12': (context) => ThemeSubcategoriesPage(
-              themeName: "Les innovations",
+              themeName: "Les Savants",
             ),
         '/page13': (context) => ThemeSubcategoriesPage(
-              themeName: "La mort",
+              themeName: "Les innovations",
             ),
         '/page14': (context) => ThemeSubcategoriesPage(
-              themeName: "La tombe",
+              themeName: "La mort",
             ),
         '/page15': (context) => ThemeSubcategoriesPage(
-              themeName: "Le jour dernier",
+              themeName: "La tombe",
             ),
         '/page16': (context) => ThemeSubcategoriesPage(
-              themeName: "Les 4 Imams",
+              themeName: "Le jour dernier",
             ),
         '/page17': (context) => ThemeSubcategoriesPage(
-              themeName: "Les Anges",
+              themeName: "Les 4 Imams",
             ),
         '/page18': (context) => ThemeSubcategoriesPage(
-              themeName: "Les Djinns",
+              themeName: "Les Anges",
             ),
         '/page19': (context) => ThemeSubcategoriesPage(
-              themeName: "Les gens du livre",
+              themeName: "Les Djinns",
             ),
         '/page20': (context) => ThemeSubcategoriesPage(
-              themeName: "99 Noms",
+              themeName: "Les gens du livre",
             ),
         '/page21': (context) => ThemeSubcategoriesPage(
-              themeName: "Femmes",
+              themeName: "99 Noms",
             ),
         '/page22': (context) => ThemeSubcategoriesPage(
-              themeName: "Voyage",
+              themeName: "Femmes",
             ),
         '/page23': (context) => ThemeSubcategoriesPage(
-              themeName: "Signes",
+              themeName: "Voyage",
             ),
         '/page24': (context) => ThemeSubcategoriesPage(
+              themeName: "Signes",
+            ),
+        '/page25': (context) => ThemeSubcategoriesPage(
               themeName: "Adkars",
+            ),
+        '/page26': (context) => ThemeSubcategoriesPage(
+              themeName: "Mariage",
+            ),
+        '/page27': (context) => ThemeSubcategoriesPage(
+              themeName: "2 fêtes",
+            ),
+        '/page28': (context) => ThemeSubcategoriesPage(
+              themeName: "Jours importants",
+            ),
+        '/page29': (context) => ThemeSubcategoriesPage(
+              themeName: "Hijra",
+            ),
+        '/page30': (context) => ThemeSubcategoriesPage(
+              themeName: "Djihad",
+            ),
+        '/page31': (context) => ThemeSubcategoriesPage(
+              themeName: "Gouverneurs musulmans",
+            ),
+        '/page32': (context) => ThemeSubcategoriesPage(
+              themeName: "Transactions",
             ),
       },
     );
@@ -127,12 +154,14 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  int _currentIndex = 1;
+  int _currentIndex = 2;
 
   final List<Widget> _pages = [
-    TermsAndConditionsPage(),
-    HomeScreen(),
-    RequireProfile(),
+    TermsAndConditionsPage(), // Settings
+    DiscoverIslamPage(),      // Découvrir l'Islam
+    HomeScreen(),             // Home
+    LivesSeriesPage(),        // Lives (3ilmTV)
+    RequireProfile(),         // Profile
   ];
 
   void _onItemTapped(int index) {
@@ -155,27 +184,53 @@ class _MainPageState extends State<MainPage> {
         iconSize: 35,
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.library_books),
-            label: 'Settings',
+      items: [
+        BottomNavigationBarItem(
+          icon: ImageIcon(
+            AssetImage('assets/images/logo3.png'),
+            color: _currentIndex == 0
+                ? Color(0xFF1C8B6C)
+                : Colors.grey,
+            size: 50,
           ),
-          BottomNavigationBarItem(
-            icon: ImageIcon(
-              AssetImage('assets/images/logo3.png'),
-              color: _currentIndex == 1
-                  ? Color(0xFF1C8B6C)
-                  : Colors.grey,
-              size: 60,
-            ),
-            label: 'Home',
+          label: 'Settings',
+        ),
+        BottomNavigationBarItem(
+          icon: ImageIcon(
+            AssetImage('assets/images/Dcvrtislam.png'),
+            color: _currentIndex == 1
+                ? Color(0xFF1C8B6C)
+                : Colors.grey,
+            size: 50,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
+          label: 'Découvrir',
+        ),
+        BottomNavigationBarItem(
+          icon: ImageIcon(
+            AssetImage('assets/images/5logo.png'),
+            color: _currentIndex == 2
+                ? Color(0xFF1C8B6C)
+                : Colors.grey,
+            size: 70,
           ),
-        ],
-      ),
-    );
-  }
+          label: 'Home',
+        ),
+        BottomNavigationBarItem(
+          icon: ImageIcon(
+            AssetImage('assets/images/3ilmtvimg.png'),
+            color: _currentIndex == 3
+                ? Color(0xFF1C8B6C)
+                : Colors.grey,
+            size: 45,
+          ),
+          label: 'Lives',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.person),
+          label: 'Profile',
+        ),
+      ],
+    ),
+  );
+}
 }

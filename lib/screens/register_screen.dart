@@ -22,6 +22,29 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _isVerifyPasswordVisible = false;
   String _selectedProfilePicture = '';
 
+  @override
+  void initState() {
+    super.initState();
+    _checkIfAlreadyLoggedIn();
+  }
+
+  Future<void> _checkIfAlreadyLoggedIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? loggedID = prefs.getString("loggedID");
+    String? isAdmin = prefs.getString("admin");
+    
+    // Si l'utilisateur est déjà connecté, le rediriger
+    if (loggedID != null && loggedID.isNotEmpty) {
+      if (mounted) {
+        if (isAdmin == "yes") {
+          Navigator.pushReplacementNamed(context, '/adminConsole');
+        } else {
+          Navigator.pushReplacementNamed(context, '/home');
+        }
+      }
+    }
+  }
+
   Future<void> saveValues(String username, String password) async {
     final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/users');
     final response = await http.get(url);

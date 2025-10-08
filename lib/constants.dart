@@ -6,6 +6,7 @@ Color green = const Color(0xFF029933);
 
 List<String> themes = const [
   "Tawhid",
+  "Science",
   "Prière",
   "Ramadan",
   "Zakat",
@@ -38,19 +39,55 @@ List<String> themes = const [
   "Transactions",
 ];
 
+// Liste des images correspondant à chaque thème dans l'ordre
+List<String> themes_images = const [
+  '1.jpg',     // Tawhid (garde sa place)
+  '32.jpg',    // Science (nouvelle image)
+  '2.jpg',     // Prière (garde son ancienne image)
+  '3.jpg',     // Ramadan (garde son ancienne image)
+  '4.jpg',     // Zakat (garde son ancienne image)
+  '5.jpg',     // Hajj (garde son ancienne image)
+  '6.jpg',     // Le Coran (garde son ancienne image)
+  '7.jpg',     // La Sunna (garde son ancienne image)
+  '8.jpg',     // Prophètes (garde son ancienne image)
+  '9.jpg',     // 73 Sectes (garde son ancienne image)
+  '10.jpg',    // Compagnons (garde son ancienne image)
+  '11.jpg',    // Les Savants (garde son ancienne image)
+  '12.jpg',    // Les innovations (garde son ancienne image)
+  '13.jpg',    // La mort (garde son ancienne image)
+  '14.jpg',    // La tombe (garde son ancienne image)
+  '15.jpg',    // Le jour dernier (garde son ancienne image)
+  '16.jpg',    // Les 4 Imams (garde son ancienne image)
+  '17.jpg',    // Les Anges (garde son ancienne image)
+  '18.jpg',    // Les Djinns (garde son ancienne image)
+  '19.jpg',    // Les gens du livre (garde son ancienne image)
+  '20.jpg',    // 99 Noms (garde son ancienne image)
+  '21.jpg',    // Femmes (garde son ancienne image)
+  '22.jpg',    // Voyage (garde son ancienne image)
+  '23.jpg',    // Signes (garde son ancienne image)
+  '24.jpg',    // Adkars (garde son ancienne image)
+  '25.jpg',    // Mariage (garde son ancienne image)
+  '26.jpg',    // 2 fêtes (garde son ancienne image)
+  '27.jpg',    // Jours importants (garde son ancienne image)
+  '28.jpg',    // Hijra (garde son ancienne image)
+  '29.jpg',    // Djihad (garde son ancienne image)
+  '30.jpg',    // Gouverneurs musulmans (garde son ancienne image)
+  '31.jpg',    // Transactions (garde son ancienne image)
+];
+
 List<String> scholars = const [
-  "Cheikh Abdesamad Karoum / الشيخ عبد الصمد كروم",
   "Cheikh Abderrazak Al Badr / الشيخ عبد الرزاق البدر",
+  "Cheikh Abdesamad Karoum / الشيخ عبد الصمد كروم",
   "Cheikh Abdelkarim Al Khoudayr / الشيخ عبد الكريم الخضير",
   "Cheikh Abdelmadjid Jumu’a / الشيخ عبد المجيد جمعة",
   "Cheikh Abdelmouhsin Al Abbad Al Badr / الشيخ عبد المحسن العباد البدر",
+  "Cheikh Abdellah Al Ghoudayan / الشيخ عبد الله الغديان",
   "Cheikh Abdellah Al Idrissi / شيخ عبدالله الدراسي",
   "Cheikh Abdellah Al Qussayir / شيخ عبد الله القصير",
-  "Cheikh Abdallah Al Ghoudayan / الشيخ عبد الله الغديان",
-  "Cheikh Abderahman As-Sa’di / الشيخ عبد الرحمن السعدي",
+  "Cheikh Abdarrahman As-Sa’di / الشيخ عبد الرحمن السعدي",
   "Cheikh Abderahman Mouhyiddine / الشيخ عبد الرحمن محي الدين",
-  "Cheikh Abdesalam Ibn Barjas / الشيخ عبد السلام بن برجس",
   "Cheikh Abdesalam Chouway’ir / الشيخ عبد السلام الشويعر",
+  "Cheikh Abdesalam Ibn Barjas / الشيخ عبد السلام بن برجس",
   "Cheikh Ahmad Bazmoul / الشيخ أحمد بزمول",
   "Cheikh Ahmad Najmi / الشيخ أحمد النجمي",
   "Cheikh Al Albani / الشيخ الألباني",
@@ -59,6 +96,7 @@ List<String> scholars = const [
   "Cheikh Ali Ramli / الشيخ علي الرملي",
   "Cheikh As Souhaymi / شيخ السحيمي",
   "Cheikh Aziz bin Farhan Al Anizi / الشيخ عزيز بن فرحان العنزي",
+  "Cheikh Daghash Al-'Ajmi / دغش العجمي",
   "Cheikh Faleh Mundakar / شيخ فلح مندكار",
   "Cheikh Faqiri / شيخ فقيري",
   "Cheikh Ferkous / الشيخ فركوس",
@@ -67,6 +105,7 @@ List<String> scholars = const [
   "Cheikh Ibrahim Al Mouhaymid / الشيخ إبراهيم المحيميد",
   "Cheikh Ibn Baz / الشيخ ابن باز",
   "Cheikh Mouqbil Al Wadi’i / الشيخ مقبل الوادعي",
+  "Cheikh Muhammed Salamy / محمد سلامي",
   "Cheikh Muhammad Al Aqil / الشيخ محمد العقيل",
   "Cheikh Muhammad Al Fifi / الشيخ محمد الفيفي",
   "Cheikh Muhammad Al Jami / الشيخ محمد الجامي",
@@ -77,6 +116,7 @@ List<String> scholars = const [
   "Cheikh Muhammad Ibn Ibrahim / الشيخ محمد بن إبراهيم",
   "Cheikh Muhammad Shawkani / الشيخ محمد الشوكاني",
   "Cheikh Mohamed Ghaïth / شيخ محمد غيث",
+  "Cheikh Muhammad Taqi-ud-Din al-Hilali / محمد تقي الدين الهلالي",
   "Cheikh Rabi’ Al Madkhali / الشيخ ربيع المدخلي",
   "Cheikh Ramzan Al Hadjiri / الشيخ رمضان الحجيري",
   "Cheikh Raslan / شيخ عسلان",
@@ -92,16 +132,33 @@ List<String> scholars = const [
   "Cheikh Salmane At Tawil / شيخ سلمان الطويلة",
   "Cheikh Tal’at Zahran / الشيخ طلعت زهران",
   "Cheikh Ussamah Ibn Saoud Al Amri / الشيخ أسامة بن سعود العمري",
+  "Cheikh Walid Baghdadi / وليد بغدادي",
   "Cheikh Wassiyullah Al Abbas / الشيخ وصي الله عباس",
-  "Cheikh Zayd Al Madkhali / الشيخ زيد المدخلي",
+  "Cheikh Zayd Al Madkhali / الشيخ زيد المدخلي"
 ];
 
 List<String> imams = [
+  "Talib Adam Vivre Islam / الطالب آدم فيفر إسلام",
+  "Talib Abdullah Al Albani / الطالب عبد الله الألباني",
+  "Talib Abdarrahman Abou Imran / الطالب عبد الرحمن أبو عمران",
+  "Talib Abdoullah Abou Khouzaymah / الطالب عبد الله أبو خُزيمة",
+  "Talib Amirouch Al Djazairi / الطالب عميروش الجزائري",
+  "Talib Bilal Abou Hasfa / الطالب بلال أبو حصفة",
   "Talib Djily Cheikh Abou Maymouna / الطالب جيلي شيخ أبو ميمونة",
-  "Talib Ismaïl Ibn Hādī / الطالب اسماعيل بن هادي",
+  "Talib Fouad Abqadri / الطالب فؤاد أبقدري",
+  "Talib Hadir Abou Ishaq / الطالب حاضر أبو إسحاق",
+  "Talib Ilyas Abou Roumayssa / الطالب إلياس أبو رميصة",
+  "Talib Ibrahim Abou Al Qasim / الطالب إبراهيم أبو القاسم",
+  "Talib Islem Eddy / الطالب إسلام إدي",
+  "Talib Ismaïl Ibn Hādī / الطالب إسماعيل بن هادي",
+  "Talib Lahsen Amzaal / الطالب لحسن أمزال",
   "Talib Mehdi Abou Abdilleh / الطالب مهدي بن ناصر",
+  "Talib Mohammed Ibn Salim / الطالب محمد بن سليم",
+  "Talib Muhammad Wora / الطالب محمد ورا",
+  "Talib Othman Abou Laïth Al Armany / الطالب عثمان أبو ليث الأرمني",
   "Talib Samy Philippe Chaouche / الطالب سامي بن عبد الكريم الشاوش",
   "Talib Tahir Abu Sany / الطالب طاهر أبو سني",
+  "Talib Yanis Abou Imran Al Jazâiry / الطالب يانيس أبو عمران الجزائري"
 ];
 
 List<String> services_titles = [
@@ -138,6 +195,9 @@ List<String> services_images = [
 Map<String, Map<String, String>> themesIDs = {
   "Tawhid": {
     "id": "92a89d9e-ebf2-4ed3-9ce4-03d06f7a6690"
+  },
+  "Science": {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
   },
   "Prière": {
     "id": "33b5b607-10f7-4b40-a1ad-8becbcfa7983"
@@ -207,5 +267,26 @@ Map<String, Map<String, String>> themesIDs = {
   },
   "Adkars": {
     "id": "54187de6-a52c-4209-843a-efcdca5ee780"
+  },
+  "Mariage": {
+    "id": "b8d4a1c5-3e7f-4892-a6b3-5f2d1e8c9a7b"
+  },
+  "2 fêtes": {
+    "id": "c7e6f2d8-4a9c-5b3e-8f1a-2d7c8e9b4f6a"
+  },
+  "Jours importants": {
+    "id": "d9f3e5c2-6b8d-4e7f-9a2c-3e6f1d8b5c7e"
+  },
+  "Hijra": {
+    "id": "a5c8f1e4-7d2b-5a9f-8c6e-4f7a2d9c1b8e"
+  },
+  "Djihad": {
+    "id": "f2d7a9c4-8e5b-6f3a-9d8c-5a7f2e1b4c9d"
+  },
+  "Gouverneurs musulmans": {
+    "id": "e8b5c1f7-9a4d-7e2c-8f6b-6c9e3a5d7f1b"
+  },
+  "Transactions": {
+    "id": "c4f9a2e6-5b8c-6d7f-9e3a-7f2c8b5d1e4a"
   }
 };

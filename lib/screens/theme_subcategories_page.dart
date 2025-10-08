@@ -348,6 +348,8 @@ class _ThemeSubcategoriesPageState extends State<ThemeSubcategoriesPage> {
     switch (themeName) {
       case 'Tawhid':
         return vert;
+      case 'Science':
+        return vert;
       case 'Prière':
         return orange;
       case 'Ramadan':
@@ -418,6 +420,8 @@ class _ThemeSubcategoriesPageState extends State<ThemeSubcategoriesPage> {
     switch (themeName) {
       case 'Tawhid':
         return Icons.star;
+      case 'Science':
+        return Icons.school;
       case 'Prière':
         return Icons.place;
       case 'Ramadan':

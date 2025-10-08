@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -18,11 +18,20 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _navigateToHome() async {
     Timer(const Duration(seconds: 3), () async {
       final prefs = await SharedPreferences.getInstance();
+      String? loggedID = prefs.getString("loggedID");
       String? isAdmin = prefs.getString("admin");
-      if (isAdmin == "yes") {
-        Navigator.pushReplacementNamed(context, "/adminConsole");
+      
+      // Vérifier si l'utilisateur est connecté
+      if (loggedID != null && loggedID.isNotEmpty) {
+        // Utilisateur connecté - rediriger selon son rôle
+        if (isAdmin == "yes") {
+          Navigator.pushReplacementNamed(context, "/adminConsole");
+        } else {
+          Navigator.pushReplacementNamed(context, "/home");
+        }
       } else {
-        Navigator.pushReplacementNamed(context, "/home");
+        // Utilisateur non connecté - rediriger vers login
+        Navigator.pushReplacementNamed(context, "/login");
       }
     });
   }

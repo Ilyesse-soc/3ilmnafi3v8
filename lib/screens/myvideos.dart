@@ -37,14 +37,38 @@ class _MyVideosPageState extends State<MyVideosPage> {
 
     print('🔍 Chargement des vidéos pour l\'utilisateur: $loggedID');
 
+    // 🔒 SÉCURITÉ : Vérifier que l'utilisateur est connecté
+    if (loggedID == null || loggedID!.isEmpty) {
+      print('❌ Erreur: Aucun utilisateur connecté');
+      setState(() {
+        myVideos = [];
+        isLoading = false;
+      });
+      return;
+    }
+
     try {
-      // Utiliser VideoService pour récupérer TOUTES les vidéos de l'utilisateur (validées et non-validées)
-      final userVideos = await VideoService.getUserVideos();
+      // Utiliser VideoService pour récupérer les vidéos de l'utilisateur
+      final allUserVideos = await VideoService.getUserVideos();
       
-      print('📊 Total vidéos utilisateur récupérées: ${userVideos.length}');
+      print('📊 Total vidéos récupérées depuis l\'API: ${allUserVideos.length}');
+      
+      // 🔒 SÉCURITÉ : Double filtrage pour s'assurer qu'on ne montre QUE les vidéos de l'utilisateur connecté
+      final myOnlyVideos = allUserVideos.where((video) {
+        final videoUserId = video.uploader['id']?.toString();
+        final isMyVideo = videoUserId == loggedID;
+        
+        if (!isMyVideo) {
+          print('⚠️ SÉCURITÉ: Vidéo filtrée - "${video.title}" appartient à ${videoUserId}, pas à ${loggedID}');
+        }
+        
+        return isMyVideo;
+      }).toList();
+      
+      print('🔒 Vidéos après filtrage sécurité: ${myOnlyVideos.length}');
       
       setState(() {
-        myVideos = userVideos;
+        myVideos = myOnlyVideos;
         
         print('✅ Mes vidéos: ${myVideos.length}');
         
@@ -66,19 +90,111 @@ class _MyVideosPageState extends State<MyVideosPage> {
     }
   }
 
-  Future<void> deleteVideo(String id) async {
-    final response = await http.delete(
-      Uri.parse("https://3ilmnafi3.digilocx.fr/api/videos/$id"),
-    );
-    if (response.statusCode == 200) {
-      setState(() {
-        myVideos.removeWhere((video) => video.id == id);
-      });
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Veuillez réessayer plus tard.')));
+  Future<void> deleteVideo(String id, String uploaderUserId) async {
+    // Vérifier que l'utilisateur connecté peut supprimer cette vidéo
+    if (loggedID == null || loggedID != uploaderUserId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('❌ Erreur: Vous ne pouvez supprimer que vos propres vidéos')),
+      );
+      return;
     }
+
+    // Afficher confirmation avant suppression
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Confirmer la suppression'),
+        content: Text('Êtes-vous sûr de vouloir supprimer cette vidéo ? Cette action est irréversible.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true) return;
+
+    try {
+      final response = await http.delete(
+        Uri.parse("https://3ilmnafi3.digilocx.fr/api/videos/$id"),
+        headers: {
+          'Content-Type': 'application/json',
+          'userId': loggedID!, // Ajouter l'ID utilisateur dans les headers pour vérification côté serveur
+        },
+      );
+      
+      if (response.statusCode == 200) {
+        setState(() {
+          myVideos.removeWhere((video) => video.id == id);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('✅ Vidéo supprimée avec succès')),
+        );
+      } else if (response.statusCode == 403) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Accès refusé: Cette vidéo ne vous appartient pas')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Erreur serveur. Veuillez réessayer plus tard.')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('❌ Erreur de connexion: $e')),
+      );
+    }
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.video_library_outlined,
+            size: 80,
+            color: Colors.grey[400],
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Aucune vidéo',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[600],
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Vous n\'avez pas encore uploadé de vidéos.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey[500],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.add_circle_outline),
+            label: Text('Uploader une vidéo'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: green,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -88,7 +204,9 @@ class _MyVideosPageState extends State<MyVideosPage> {
       body:
           isLoading
               ? Center(child: CircularProgressIndicator(color: green,))
-              : GridView.builder(
+              : myVideos.isEmpty
+                  ? _buildEmptyState()
+                  : GridView.builder(
                 padding: EdgeInsets.all(8),
                 itemCount: myVideos.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -152,12 +270,14 @@ class _MyVideosPageState extends State<MyVideosPage> {
                               ),
                             ),
                             
-                            Positioned(
-                              top: 4,
-                              right: 4,
-                              child: IconButton(
-                                icon: Icon(Icons.cancel, color: Colors.white),
-                                onPressed:
+                            // Bouton de suppression (seulement si c'est la vidéo de l'utilisateur connecté)
+                            if (loggedID != null && video.uploader['id'] == loggedID)
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: IconButton(
+                                  icon: Icon(Icons.cancel, color: Colors.white),
+                                  onPressed:
                                     () => showDialog(
                                       context: context,
                                       builder:
@@ -181,6 +301,7 @@ class _MyVideosPageState extends State<MyVideosPage> {
                                                   ); 
                                                   deleteVideo(
                                                     video.id,
+                                                    video.uploader['id'] ?? '',
                                                   ); 
                                                 },
                                                 child: Text(

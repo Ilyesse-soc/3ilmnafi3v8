@@ -4,15 +4,20 @@ import 'dart:convert';
 
 import 'package:_3ilm_nafi3/constants.dart'; // expose `green`
 import 'package:_3ilm_nafi3/models/user.dart';
+import 'package:_3ilm_nafi3/screens/friends_page.dart';
 import 'package:_3ilm_nafi3/screens/myvideos.dart';
 import 'package:_3ilm_nafi3/screens/splash_screen.dart';
 import 'package:_3ilm_nafi3/screens/upload_page_v2.dart';
-import 'package:_3ilm_nafi3/services/notification_service.dart';
 import 'package:_3ilm_nafi3/widgets/robust_profile_image.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../services/diagnostic_service.dart';
+import '../services/friends_service.dart';
+import '../widgets/user_autocomplete_field.dart';
 
 // -------------------- Modèle Palier --------------------
 class Palier {
@@ -24,7 +29,7 @@ class Palier {
 }
 
 final List<Palier> paliers = [
-  Palier(10, 'المُبتدئ (Al-Mubtadi’)', 'Le Débutant', 'Il commence à partager humblement'),
+  Palier(1, 'المُبتدئ (Al-Mubtadi)', "Le Débutant", "Il commence à partager humblement"),
   Palier(30, 'الطَّالِب (Aṭ-Ṭālib)', 'L’Étudiant', 'Il entre sur le chemin de la science'),
   Palier(50, 'المُتَعَلِّم (Al-Mutaʿallim)', 'L’Apprenant appliqué', 'Il progresse et s’implique dans l’apprentissage'),
   Palier(70, 'السَّامِع (As-Sāmiʿ)', 'L’Auditeur attentif', 'Il écoute avec soin et réflexion'),
@@ -64,17 +69,41 @@ Future<User?> fetchUserData() async {
 Future<Map<String, int>> fetchUserStats() async {
   final prefs = await SharedPreferences.getInstance();
   final userID = prefs.getString("loggedID");
-  final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/users/$userID/stats');
-  final res = await http.get(url);
-  if (res.statusCode == 200) {
-    final jsonBody = json.decode(res.body) as Map<String, dynamic>;
-    return {
-      'likes': jsonBody['likes'] ?? 0,
-      'followers': jsonBody['followers'] ?? 0,
-      'following': jsonBody['following'] ?? 0,
-    };
+  
+  try {
+    // Récupérer les stats de base
+    final statsUrl = Uri.parse('https://3ilmnafi3.digilocx.fr/api/users/$userID/stats');
+    final statsRes = await http.get(statsUrl);
+    
+    // Récupérer le nombre de vidéos uploadées par l'utilisateur
+    final videosUrl = Uri.parse('https://3ilmnafi3.digilocx.fr/api/videos?uploaderId=$userID');
+    final videosRes = await http.get(videosUrl);
+    
+    Map<String, int> stats = {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
+    
+    // Traiter les stats de base
+    if (statsRes.statusCode == 200) {
+      final jsonBody = json.decode(statsRes.body) as Map<String, dynamic>;
+      stats.addAll({
+        'likes': jsonBody['likes'] ?? 0,
+        'followers': jsonBody['followers'] ?? 0,
+        'following': jsonBody['following'] ?? 0,
+      });
+    }
+    
+    // Traiter le nombre de vidéos
+    if (videosRes.statusCode == 200) {
+      final videosData = json.decode(videosRes.body) as List;
+      stats['videos'] = videosData.length;
+    }
+    
+    print('📊 Stats utilisateur pour paliers: $stats');
+    return stats;
+    
+  } catch (e) {
+    print('❌ Erreur récupération stats: $e');
+    return {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
   }
-  return {'likes': 0, 'followers': 0, 'following': 0};
 }
 
 // -------------------- Fonction de déconnexion robuste --------------------
@@ -147,12 +176,16 @@ Future<Map<String, dynamic>> sendAddRequest(String targetUsername) async {
   if (userID == null || userID.isEmpty) {
     return {'success': false, 'message': 'Veuillez vous connecter.'};
   }
+  
+  // Nettoyer le nom d'utilisateur pour éviter d'envoyer le mot de passe
+  final cleanUserID = userID.split(';')[0].replaceAll(RegExp(r'/'), '');
+  
   final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/follow/request');
   try {
     final res = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'from': userID, 'to_username': targetUsername}),
+      body: jsonEncode({'from': cleanUserID, 'to_username': targetUsername}),
     );
     final body = res.body.isNotEmpty ? res.body : '${res.statusCode}';
     return {'success': res.statusCode == 200 || res.statusCode == 201, 'message': body};
@@ -167,12 +200,16 @@ Future<Map<String, dynamic>> followUserApi(String targetUsername) async {
   if (userID == null || userID.isEmpty) {
     return {'success': false, 'message': 'Veuillez vous connecter.'};
   }
+  
+  // Nettoyer le nom d'utilisateur pour éviter d'envoyer le mot de passe
+  final cleanUserID = userID.split(';')[0].replaceAll(RegExp(r'/'), '');
+  
   final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/follow');
   try {
     final res = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'from': userID, 'to_username': targetUsername}),
+      body: jsonEncode({'from': cleanUserID, 'to_username': targetUsername}),
     );
     final body = res.body.isNotEmpty ? res.body : '${res.statusCode}';
     if (res.statusCode == 200 || res.statusCode == 201) {
@@ -180,7 +217,7 @@ Future<Map<String, dynamic>> followUserApi(String targetUsername) async {
         await http.post(
           Uri.parse('https://3ilmnafi3.digilocx.fr/api/notify/follow'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'from': userID, 'to_username': targetUsername}),
+          body: jsonEncode({'from': cleanUserID, 'to_username': targetUsername}),
         );
       } catch (_) {}
       return {'success': true, 'message': body};
@@ -197,12 +234,16 @@ Future<Map<String, dynamic>> unfollowUserApi(String targetUsername) async {
   if (userID == null || userID.isEmpty) {
     return {'success': false, 'message': 'Veuillez vous connecter.'};
   }
+  
+  // Nettoyer le nom d'utilisateur pour éviter d'envoyer le mot de passe
+  final cleanUserID = userID.split(';')[0].replaceAll(RegExp(r'/'), '');
+  
   final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/unfollow');
   try {
     final res = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'from': userID, 'to_username': targetUsername}),
+      body: jsonEncode({'from': cleanUserID, 'to_username': targetUsername}),
     );
     final body = res.body.isNotEmpty ? res.body : '${res.statusCode}';
     return {'success': res.statusCode == 200 || res.statusCode == 204, 'message': body};
@@ -250,6 +291,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late Future<User?> _userFuture;
   late Future<Map<String, int>> _statsFuture;
   final ImagePicker _picker = ImagePicker();
+  Map<String, int> _currentStats = {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
 
   @override
   void initState() {
@@ -268,6 +310,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Widget _statItemWithNotif(String label, int value, {bool hasNotification = false}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text('$value', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF133434))),
+                if (hasNotification)
+                  Positioned(
+                    right: -8,
+                    top: -2,
+                    child: Container(
+                      padding: EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      child: Icon(
+                        Icons.notifications_active,
+                        color: Colors.white,
+                        size: 10,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(label, style: TextStyle(color: Colors.grey[700])),
+          ],
+        ),
+      ],
+    );
+  }
+
   Future<void> _pickVideo() async {
     final XFile? picked = await _picker.pickVideo(source: ImageSource.gallery);
     if (!mounted) return;
@@ -276,6 +359,178 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aucune vidéo sélectionnée')));
     }
+  }
+
+  void _shareVideo() {
+    // Affiche un dialog pour partager l'application ou une vidéo favorite
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Container(
+          padding: EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.share, color: Colors.white, size: 48),
+              SizedBox(height: 16),
+              Text(
+                'Partager 3ilm Nafi3',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 12),
+              Text(
+                'Invitez vos proches à découvrir du contenu islamique authentique',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+              SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildQuickShareButton('WhatsApp', Icons.chat, Colors.green, () {
+                    Navigator.pop(context);
+                    _shareApp('whatsapp');
+                  }),
+                  _buildQuickShareButton('Instagram', Icons.camera_alt, Colors.purple, () {
+                    Navigator.pop(context);
+                    _shareApp('instagram');
+                  }),
+                  _buildQuickShareButton('Autre', Icons.more_horiz, Colors.grey, () {
+                    Navigator.pop(context);
+                    _shareApp('general');
+                  }),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickShareButton(String label, IconData icon, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: Colors.white, size: 24),
+          ),
+          SizedBox(height: 4),
+          Text(label, style: TextStyle(color: Colors.white, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  void _shareApp(String platform) async {
+    const appMessage = '''🕌 Découvre 3ilm Nafi3 - L'app de contenu islamique authentique !
+
+📱 Télécharge maintenant :
+• iOS : https://apps.apple.com/app/3ilm-nafi3/id123456789
+• Android : https://play.google.com/store/apps/details?id=com.example._3ilm_nafi3
+
+🎬 Vidéos éducatives
+🕌 Contenu authentique
+📚 Savoir utile
+
+Rejoins notre communauté ! 🤲''';
+
+    try {
+      await Share.share(appMessage);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur lors du partage')),
+        );
+      }
+    }
+  }
+
+  // Fonction de diagnostic temporaire
+  void _runDiagnostic() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Test des fonctionnalités...'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final results = await DiagnosticService.runFullDiagnostic(
+      testUsername: 'admin', // Utilisateur test
+      testVideoId: 'test123', // ID de vidéo test
+    );
+
+    Navigator.of(context).pop(); // Fermer le dialog de loading
+
+    // Afficher les résultats
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('🔍 Résultats Diagnostic'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ...results['results'].entries.map<Widget>((entry) {
+                final key = entry.key;
+                final value = entry.value;
+                final status = value['success'] ? '✅' : '❌';
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    '$status $key: ${value['message']}',
+                    style: TextStyle(
+                      color: value['success'] ? Colors.green : Colors.red,
+                      fontSize: 12,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _selectProfilePicture(String u, String p, String a) {
@@ -340,6 +595,218 @@ class _ProfileScreenState extends State<ProfileScreen> {
           elevation: 0,
         ),
       ),
+    );
+  }
+
+  Widget _orangeButton({required IconData icon, required String label, required VoidCallback onTap}) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, color: Colors.white),
+        label: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.orange,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          minimumSize: const Size(double.infinity, 50),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
+
+  void _showProgressionDialog(BuildContext context, Map<String, int> stats) {
+    // Score basé sur les vraies statistiques de l'utilisateur
+    // Calcul du score : vidéos uploadées + likes + followers
+    final int videosCount = stats['videos'] ?? 0; // Nombre de vidéos uploadées
+    final int likesCount = stats['likes'] ?? 0;   // Nombre de likes reçus
+    final int followersCount = stats['followers'] ?? 0; // Nombre de followers
+    
+    // Formule de calcul du score (ajustable selon vos critères)
+    final int score = (videosCount * 10) + (likesCount * 2) + (followersCount * 5);
+    
+    // Déterminer le palier actuel et le prochain
+    Palier? palierActuel;
+    Palier? prochainPalier;
+    int seuilPrec = 0;
+    
+    for (final p in paliers) {
+      if (score >= p.seuil) {
+        palierActuel = p;
+        seuilPrec = p.seuil;
+      } else {
+        prochainPalier = p;
+        break;
+      }
+    }
+    final int seuilNext = prochainPalier?.seuil ?? paliers.last.seuil;
+    final int denom = (seuilNext - seuilPrec).clamp(1, 1 << 30);
+    final double progress = (score - seuilPrec) / denom;
+    final bool palierDebloque = score >= 1;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: Container(
+            constraints: const BoxConstraints(maxHeight: 600, maxWidth: 400),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // En-tête
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Ma Progression',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.orange),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Informations sur le score et palier actuel
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.orange.shade200),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Score actuel: $score points',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange.shade700,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Palier actuel: ${palierActuel?.nomFr ?? "Aucun palier atteint"}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.orange.shade600,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Détail: ${videosCount} vidéos (${videosCount * 10} pts) + ${likesCount} likes (${likesCount * 2} pts) + ${followersCount} abonnés (${followersCount * 5} pts)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Jauge de progression
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Progression vers le prochain palier',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: palierDebloque ? Colors.orange : Colors.grey)),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: palierDebloque ? progress.clamp(0, 1) : 0,
+                      minHeight: 8,
+                      backgroundColor: Colors.grey.shade300,
+                      color: palierDebloque ? Colors.orange : Colors.grey,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      palierDebloque
+                          ? (prochainPalier != null
+                              ? 'Prochain palier : ${prochainPalier.nomFr} ($score/${prochainPalier.seuil})'
+                              : 'Tous les paliers sont débloqués !')
+                          : 'Débloque le premier palier en partageant 1 vidéo.',
+                      style: TextStyle(fontSize: 13, color: palierDebloque ? Colors.orange : Colors.grey),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // Liste des paliers
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Paliers',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange)),
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: paliers.length,
+                    itemBuilder: (context, i) {
+                      final p = paliers[i];
+                      final unlocked = score >= p.seuil;
+                      return Container(
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: unlocked ? Colors.orange.shade50 : Colors.grey.shade200,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: unlocked ? Colors.orange : Colors.grey.shade400,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(unlocked ? Icons.verified : Icons.lock_outline,
+                                color: unlocked ? Colors.orange : Colors.grey),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(p.nomAr,
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: unlocked ? Colors.orange : Colors.grey)),
+                                  Text(p.nomFr,
+                                      style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: unlocked ? Colors.orange.shade700 : Colors.grey.shade600)),
+                                  Text(p.desc,
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: unlocked ? Colors.grey.shade700 : Colors.grey.shade500)),
+                                ],
+                              ),
+                            ),
+                            Text('${p.seuil}',
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: unlocked ? Colors.orange : Colors.grey)),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -425,22 +892,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final pic = parts.length > 2 ? parts[2] : '0';
                 final role = parts.length > 3 ? parts[3] : '';
 
-                // Score à adapter: nombre de vidéos, etc.
-                final int score = 0;
-                Palier? prochainPalier;
-                int seuilPrec = 0;
-                for (final p in paliers) {
-                  if (score < p.seuil) {
-                    prochainPalier = p;
-                    break;
-                  }
-                  seuilPrec = p.seuil;
-                }
-                final int seuilNext = prochainPalier?.seuil ?? paliers.last.seuil;
-                final int denom = (seuilNext - seuilPrec).clamp(1, 1 << 30);
-                final double progress = (score - seuilPrec) / denom;
-                final bool palierDebloque = score >= 10;
-
                 return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                   child: Container(
@@ -454,112 +905,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         // Jauge
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Progression vers le prochain palier',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: palierDebloque ? Colors.orange : Colors.grey)),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: palierDebloque ? progress.clamp(0, 1) : 0,
-                              minHeight: 8,
-                              backgroundColor: Colors.grey.shade300,
-                              color: palierDebloque ? Colors.orange : Colors.grey,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              palierDebloque
-                                  ? (prochainPalier != null
-                                      ? 'Prochain palier : ${prochainPalier.nomFr} ($score/${prochainPalier.seuil})'
-                                      : 'Tous les paliers sont débloqués !')
-                                  : 'Débloque le premier palier en partageant 10 vidéos.',
-                              style: TextStyle(fontSize: 13, color: palierDebloque ? Colors.orange : Colors.grey),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                        ),
-
-                        // Paliers list
-                        SizedBox(
-                          height: 320,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Paliers',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange)),
-                              const SizedBox(height: 8),
-                              LinearProgressIndicator(
-                                value: palierDebloque ? progress.clamp(0, 1) : 0,
-                                minHeight: 8,
-                                backgroundColor: Colors.grey.shade300,
-                                color: palierDebloque ? Colors.orange : Colors.grey,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                palierDebloque
-                                    ? (prochainPalier != null
-                                        ? 'Prochain palier : ${prochainPalier.nomFr} ($score/${prochainPalier.seuil})'
-                                        : 'Tous les paliers sont débloqués !')
-                                    : 'Débloque le premier palier en partageant 10 vidéos.',
-                                style: TextStyle(fontSize: 13, color: palierDebloque ? Colors.orange : Colors.grey),
-                              ),
-                              const SizedBox(height: 10),
-                              Expanded(
-                                child: ListView.builder(
-                                  itemCount: paliers.length,
-                                  itemBuilder: (context, i) {
-                                    final p = paliers[i];
-                                    final unlocked = score >= p.seuil;
-                                    return Container(
-                                      margin: const EdgeInsets.symmetric(vertical: 4),
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: unlocked ? Colors.orange.shade50 : Colors.grey.shade200,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: unlocked ? Colors.orange : Colors.grey.shade400,
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(unlocked ? Icons.verified : Icons.lock_outline,
-                                              color: unlocked ? Colors.orange : Colors.grey),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(p.nomAr,
-                                                    style: TextStyle(
-                                                        fontSize: 14,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: unlocked ? Colors.orange : Colors.grey)),
-                                                Text(p.nomFr,
-                                                    style: TextStyle(
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: unlocked ? Colors.black : Colors.grey)),
-                                                Text(p.desc,
-                                                    style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: unlocked ? Colors.black87 : Colors.grey)),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text('${p.seuil}',
-                                              style: TextStyle(fontSize: 12, color: unlocked ? Colors.orange : Colors.grey)),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
                         // Logo / titre
                         Image.asset('assets/images/transparent.jpg', height: 90),
                         const SizedBox(height: 16),
@@ -603,13 +948,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         FutureBuilder<Map<String, int>>(
                           future: _statsFuture,
                           builder: (context, snapshotStats) {
-                            final stats = snapshotStats.data ?? {'likes': 0, 'followers': 0, 'following': 0};
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            final stats = snapshotStats.data ?? {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
+                            // Mettre à jour les stats courantes pour la progression
+                            _currentStats = stats;
+                            return Column(
                               children: [
-                                _statItem('Likes', stats['likes'] ?? 0),
-                                _statItem('Abonnés', stats['followers'] ?? 0),
-                                _statItem('Abonnements', stats['following'] ?? 0),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    _statItem('Vidéos', stats['videos'] ?? 0),
+                                    _statItemWithNotif('Likes', stats['likes'] ?? 0, hasNotification: (stats['likes'] ?? 0) > 0),
+                                    _statItemWithNotif('Amis', stats['followers'] ?? 0, hasNotification: (stats['followers'] ?? 0) > 0),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                // Affichage du score calculé pour les paliers
+                                Text(
+                                  'Score paliers: ${(stats['videos']! * 10) + (stats['likes']! * 2) + (stats['followers']! * 5)}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ],
                             );
                           },
@@ -620,6 +981,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _infoField(icon: Icons.person, label: "Nom d'utilisateur", value: uname),
                         const SizedBox(height: 16),
 
+                        // Partager une vidéo - en premier et en orange
+                        _orangeButton(
+                          icon: Icons.file_upload, 
+                          label: 'Partager une vidéo', 
+                          onTap: _pickVideo,
+                        ),
+                        const SizedBox(height: 12),
+
                         _greenButton(
                           icon: Icons.videocam,
                           label: 'Mes vidéos',
@@ -627,71 +996,108 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const SizedBox(height: 12),
 
-                        // Ajouter un utilisateur
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              final controller = TextEditingController();
-                              final action = await showDialog<String?>(
-                                context: context,
-                                builder: (_) => AlertDialog(
-                                  title: const Text('Ajouter un utilisateur'),
-                                  content: TextField(
-                                    controller: controller,
-                                    decoration: const InputDecoration(hintText: 'Nom d\'utilisateur cible'),
-                                  ),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(context, null), child: const Text('Annuler')),
-                                    TextButton(onPressed: () => Navigator.pop(context, 'request'), child: const Text('Envoyer demande')),
-                                    TextButton(onPressed: () => Navigator.pop(context, 'follow'), child: const Text('Suivre maintenant')),
+                        // Bouton Amis avec icône de notification
+                        _orangeButton(
+                          icon: Icons.people, 
+                          label: 'Mes amis', 
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FriendsPage())),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Bouton Progression
+                        _greenButton(
+                          icon: Icons.trending_up,
+                          label: 'Progression',
+                          onTap: () => _showProgressionDialog(context, _currentStats),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Ajouter un ami (système YouTube-style)
+                        _greenButton(
+                          icon: Icons.person_add,
+                          label: 'Ajouter un ami',
+                          onTap: () async {
+                            final controller = TextEditingController();
+                            final result = await showDialog<String?>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                title: const Text('🤝 Ajouter un ami'),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text(
+                                      'Envoyez une demande d\'ami pour être notifié de leurs nouvelles vidéos !',
+                                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    UserAutocompleteField(
+                                      controller: controller,
+                                      hintText: "Nom d'utilisateur à ajouter",
+                                      onSelected: (username) {
+                                        controller.text = username;
+                                      },
+                                    ),
                                   ],
                                 ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, null), 
+                                    child: const Text('Annuler')
+                                  ),
+                                  ElevatedButton.icon(
+                                    onPressed: () => Navigator.pop(context, 'friend_request'),
+                                    icon: const Icon(Icons.send),
+                                    label: const Text('Envoyer demande'),
+                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+                                  ),
+                                ],
+                              ),
+                            );
+                            
+                            if (result == 'friend_request' && controller.text.trim().isNotEmpty) {
+                              final target = controller.text.trim();
+                              
+                              // Afficher loading
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(child: CircularProgressIndicator()),
                               );
-                              if (!mounted) return;
-                              if (action != null && controller.text.trim().isNotEmpty) {
-                                final target = controller.text.trim();
-                                if (action == 'request') {
-                                  final res = await sendAddRequest(target);
-                                  if (res['success'] == true) {
-                                    await NotificationService.showFriendRequestNotification(target);
-                                    if (!mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Demande envoyée à $target')));
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible: ${res['message']}')));
-                                  }
-                                } else if (action == 'follow') {
-                                  final res = await followUserApi(target);
-                                  if (res['success'] == true) {
-                                    await NotificationService.showFollowNotification(target);
-                                    // Forcer une reconstruction complète du widget
-                                    setState(() {
-                                      // Simplement déclencher un rebuild
-                                    });
-                                    // Recréer la Future après setState()
-                                    _statsFuture = fetchUserStats();
-                                    if (!mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Vous suivez maintenant $target')));
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible: ${res['message']}')));
-                                  }
+                              
+                              try {
+                                final success = await FriendsService.sendFriendRequest(target);
+                                if (!mounted) return;
+                                
+                                Navigator.pop(context); // Fermer loading
+                                
+                                if (success) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('✅ Demande d\'ami envoyée à $target'),
+                                      backgroundColor: Colors.green,
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('❌ Impossible d\'envoyer la demande à $target'),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
                                 }
+                              } catch (e) {
+                                if (!mounted) return;
+                                Navigator.pop(context); // Fermer loading
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('❌ Erreur: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
                               }
-                            },
-                            icon: const Icon(Icons.person_add, color: Colors.white),
-                            label: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              child: Text('Ajouter un utilisateur', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: green,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              minimumSize: const Size(double.infinity, 50),
-                              elevation: 0,
-                            ),
-                          ),
+                            }
+                          },
                         ),
-
                         const SizedBox(height: 12),
 
                         // Se désabonner
@@ -704,9 +1110,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 context: context,
                                 builder: (_) => AlertDialog(
                                   title: const Text('Se désabonner'),
-                                  content: TextField(
+                                  content: UserAutocompleteField(
                                     controller: controller,
-                                    decoration: const InputDecoration(hintText: 'Nom d\'utilisateur à désabonner'),
+                                    hintText: "Nom d'utilisateur à désabonner",
+                                    onSelected: (username) {
+                                      controller.text = username;
+                                    },
                                   ),
                                   actions: [
                                     TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
@@ -744,11 +1153,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                         ),
-
-                        const SizedBox(height: 12),
-
-                        // Uploader une vidéo
-                        _greenButton(icon: Icons.file_upload, label: 'Uploader une vidéo', onTap: _pickVideo),
 
                         const SizedBox(height: 12),
 

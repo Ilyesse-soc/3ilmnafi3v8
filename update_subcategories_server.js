@@ -1,12 +1,11 @@
-// Script pour mettre à jour les sous-catégories sur le serveur o2switch
-// Ce script contient les données complètes à déployer
+
 
 const https = require('https');
 const fs = require('fs');
 
 console.log('🔄 Mise à jour des sous-catégories sur le serveur...');
 
-// Test d'abord l'API actuelle
+
 console.log('\n📊 État actuel de l\'API:');
 
 const options = {

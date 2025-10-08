@@ -1,4 +1,4 @@
-// ✅ Page de connexion avec design raffiné marocain et logo transparent
+// ✅ Page de connexion 
 
 import 'dart:convert';
 
@@ -19,18 +19,68 @@ class _LoginPageState extends State<LoginPage> {
   final FocusNode _passwordFocusNode = FocusNode();
   bool _isPasswordVisible = false;
 
-  Future<void> saveValues(String userID, String isAdmin) async {
+  @override
+  void initState() {
+    super.initState();
+    _checkIfAlreadyLoggedIn();
+  }
+
+  Future<void> _checkIfAlreadyLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString("loggedID", userID);
-    await prefs.setString("admin", isAdmin);
+    String? loggedID = prefs.getString("loggedID");
+    String? isAdmin = prefs.getString("admin");
+    
+    // Si l'utilisateur est déjà connecté, le rediriger
+    if (loggedID != null && loggedID.isNotEmpty) {
+      if (mounted) {
+        if (isAdmin == "yes") {
+          Navigator.pushReplacementNamed(context, '/adminConsole');
+        } else {
+          Navigator.pushReplacementNamed(context, '/home');
+        }
+      }
+    }
+  }
+
+  Future<void> saveValues(Map<String, dynamic> user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("loggedID", user["id"].toString());
+    await prefs.setString("admin", user["username"].toString().contains("admin") ? "yes" : "no");
+    if (user["username"] != null) await prefs.setString("username", user["username"].toString());
+    if (user["email"] != null) await prefs.setString("email", user["email"].toString());
+    if (user["profilePic"] != null) await prefs.setString("profilePic", user["profilePic"].toString());
+    if (user["userRole"] != null) await prefs.setString("userRole", user["userRole"].toString());
   }
 
   void _login(BuildContext context) async {
     FocusScope.of(context).requestFocus(FocusNode());
 
-    if (_usernameController.text.isEmpty || _passwordController.text.isEmpty) {
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Veuillez remplir tous les champs.')),
+      );
+      return;
+    }
+
+    // --- Étudiant par défaut ---
+    if (username == "talib@3ilm" && password == "salafsfrenchaccount") {
+      final defaultStudent = {
+        "id": "default-student-id",
+        "username": username,
+        "email": username,
+        "name": "Étudiant Sciences Islamiques"
+      };
+      await saveValues(defaultStudent);
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Connexion réussie !'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
       );
       return;
     }
@@ -130,19 +180,15 @@ class _LoginPageState extends State<LoginPage> {
       Navigator.pop(context); // Fermer loading
 
       if (loggedUser != null) {
-        // Sauvegarder la session
-        await saveValues(loggedUser["id"].toString(), 
-                         loggedUser["username"].toString().contains("admin") ? "yes" : "no");
-        
+        // Sauvegarder toutes les infos utilisateur
+        await saveValues(loggedUser);
         if (!mounted) return;
-        
         // Navigation selon le type d'utilisateur
         if (loggedUser["username"].toString().contains("admin")) {
           Navigator.pushNamedAndRemoveUntil(context, '/adminConsole', (route) => false);
         } else {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
         }
-        
         // Message de succès
         Future.delayed(Duration(milliseconds: 500), () {
           if (mounted) {
@@ -155,7 +201,6 @@ class _LoginPageState extends State<LoginPage> {
             );
           }
         });
-        
       } else {
         // Afficher message d'erreur plus informatif
         ScaffoldMessenger.of(context).showSnackBar(
@@ -212,11 +257,15 @@ class _LoginPageState extends State<LoginPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/title.png',
-              fit: BoxFit.cover,
-              color: Colors.white.withOpacity(0.93),
-              colorBlendMode: BlendMode.lighten,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/images/title.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter, // Utilise bien le haut de l'image
+                color: Colors.white.withOpacity(0.93),
+                colorBlendMode: BlendMode.lighten,
+              ),
             ),
           ),
           Center(
@@ -328,4 +377,4 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-} 
+}

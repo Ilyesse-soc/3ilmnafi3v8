@@ -614,10 +614,12 @@ class _UploadPageState extends State<UploadPage> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Bouton
+                  // 📤 BOUTON D'UPLOAD (TÉLÉVERSEMENT) DE VIDÉO
+                  // Attention: Ce bouton sert à TÉLÉVERSER (uploader) une vidéo vers le serveur
+                  // Il ne s'agit PAS d'un téléchargement (download) sur le téléphone
                   Center(
                     child: ElevatedButton(
-                      onPressed: _uploadFlow,
+                      onPressed: _uploadFlow, // Fonction qui gère l'upload vers le serveur
                       style: ButtonStyle(
                         backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
                         shape: MaterialStateProperty.all(
@@ -626,6 +628,7 @@ class _UploadPageState extends State<UploadPage> {
                       ),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                        // Note: Le texte dit "Télécharger" mais il s'agit d'un upload/téléversement
                         child: Text('Télécharger Vidéo',
                             style: TextStyle(fontSize: 16, color: Colors.white)),
                       ),
