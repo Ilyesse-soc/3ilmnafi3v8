@@ -11,13 +11,31 @@ build/
 **/GeneratedPluginRegistrant.*
 
 # Large video files (too big for GitHub)
-assets/videos/mp4/
-assets/videos/*.mov
-assets/videos/*.mp4
+assets/videos/
 *.mp4
 *.mov
 *.avi
 *.mkv
+
+# Large image files (garder seulement les icônes essentielles)
+assets/images/*.png
+assets/images/*.jpg
+assets/images/*.jpeg
+assets/images/*.gif
+!assets/images/logo3.png
+!assets/images/5logo.png
+!assets/images/Dcvrtislam.png
+!assets/images/3ilmtvimg.png
+
+# Executable files
+*.exe
+*.dll
+
+# Build artifacts complets
+windows/flutter/generated_plugins.cmake
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+build/
 
 # Node.js
 node_modules/
