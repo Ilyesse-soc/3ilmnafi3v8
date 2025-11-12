@@ -541,7 +541,7 @@ class _LivesSeriesPageState extends State<LivesSeriesPage> with SingleTickerProv
                                   if (_isAuthenticated && v['userId'] == _currentUserId)
                                     ElevatedButton.icon(
                                       onPressed: () => _showDeleteConfirmDialog(v['id']?.toString() ?? '', v['userId']?.toString() ?? ''),
-                                      icon: Icon(Icons.delete, size: 16),
+                                      icon: Icon(Icons.delete, size: 16, color: Colors.black),
                                       label: Text('Supprimer'),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.red[600],

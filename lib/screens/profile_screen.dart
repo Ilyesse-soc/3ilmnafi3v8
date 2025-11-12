@@ -16,8 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/diagnostic_service.dart';
-import '../services/friends_service.dart';
-import '../widgets/user_autocomplete_field.dart';
+import 'saved_videos_page.dart';
 
 // -------------------- Modèle Palier --------------------
 class Palier {
@@ -71,38 +70,54 @@ Future<Map<String, int>> fetchUserStats() async {
   final userID = prefs.getString("loggedID");
   
   try {
-    // Récupérer les stats de base
+    // Récupérer les stats personnalisées de cet utilisateur spécifique
+    Map<String, int> personalStats = {
+      'likes': 0, 
+      'followers': 0, 
+      'following': 0, 
+      'videos': 0,
+      'viewed_videos': 0,
+      'saved_videos': 0,
+      'shared_videos': 0
+    };
+    
+    // 1. Récupérer les stats de base depuis l'API
     final statsUrl = Uri.parse('https://3ilmnafi3.digilocx.fr/api/users/$userID/stats');
     final statsRes = await http.get(statsUrl);
     
-    // Récupérer le nombre de vidéos uploadées par l'utilisateur
-    final videosUrl = Uri.parse('https://3ilmnafi3.digilocx.fr/api/videos?uploaderId=$userID');
-    final videosRes = await http.get(videosUrl);
-    
-    Map<String, int> stats = {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
-    
-    // Traiter les stats de base
     if (statsRes.statusCode == 200) {
       final jsonBody = json.decode(statsRes.body) as Map<String, dynamic>;
-      stats.addAll({
+      personalStats.addAll({
         'likes': jsonBody['likes'] ?? 0,
         'followers': jsonBody['followers'] ?? 0,
         'following': jsonBody['following'] ?? 0,
       });
     }
     
-    // Traiter le nombre de vidéos
+    // 2. Récupérer le nombre de vidéos uploadées par CET utilisateur
+    final videosUrl = Uri.parse('https://3ilmnafi3.digilocx.fr/api/videos?uploaderId=$userID');
+    final videosRes = await http.get(videosUrl);
+    
     if (videosRes.statusCode == 200) {
       final videosData = json.decode(videosRes.body) as List;
-      stats['videos'] = videosData.length;
+      personalStats['videos'] = videosData.length;
     }
     
-    print('📊 Stats utilisateur pour paliers: $stats');
-    return stats;
+    // 3. Récupérer les activités personnelles depuis SharedPreferences
+    List<String>? viewedVideos = prefs.getStringList('viewed_videos_$userID');
+    List<String>? savedVideos = prefs.getStringList('saved_videos_$userID');
+    List<String>? likedVideos = prefs.getStringList('liked_videos_$userID');
+    
+    personalStats['viewed_videos'] = viewedVideos?.length ?? 0;
+    personalStats['saved_videos'] = savedVideos?.length ?? 0;
+    personalStats['shared_videos'] = prefs.getInt('shared_count_$userID') ?? 0;
+    
+    print('📊 Stats personnelles utilisateur $userID: $personalStats');
+    return personalStats;
     
   } catch (e) {
-    print('❌ Erreur récupération stats: $e');
-    return {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
+    print('❌ Erreur récupération stats personnelles: $e');
+    return {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0, 'viewed_videos': 0, 'saved_videos': 0, 'shared_videos': 0};
   }
 }
 
@@ -291,13 +306,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late Future<User?> _userFuture;
   late Future<Map<String, int>> _statsFuture;
   final ImagePicker _picker = ImagePicker();
-  Map<String, int> _currentStats = {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
+  Map<String, int> _currentStats = {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0, 'viewed_videos': 0, 'saved_videos': 0, 'shared_videos': 0};
+  
+  // Variables pour les paliers personnels
+  int _personalScore = 0;
+  int _personalLevel = 1;
+  String _personalLevelName = 'Le Débutant';
+  String _personalLevelArabic = 'المُبتدئ (Al-Mubtadi)';
 
   @override
   void initState() {
     super.initState();
     _userFuture = fetchUserData();
     _statsFuture = fetchUserStats();
+    _loadPersonalLevel();
+  }
+
+  // Charger le niveau personnel de cet utilisateur
+  Future<void> _loadPersonalLevel() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userID = prefs.getString("loggedID") ?? '';
+    
+    setState(() {
+      _personalScore = prefs.getInt('personal_score_$userID') ?? 0;
+      _personalLevel = prefs.getInt('personal_level_$userID') ?? 1;
+      _personalLevelName = prefs.getString('personal_level_name_$userID') ?? 'Le Débutant';
+      _personalLevelArabic = prefs.getString('personal_level_arabic_$userID') ?? 'المُبتدئ (Al-Mubtadi)';
+    });
+  }
+
+  // Calculer et sauvegarder le score personnel
+  Future<void> _calculatePersonalScore(Map<String, int> stats) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userID = prefs.getString("loggedID") ?? '';
+    
+    // Formule de calcul personnalisée pour chaque utilisateur
+    final int newScore = (stats['videos']! * 15) +           // Vidéos uploadées (15 pts chacune)
+                        (stats['likes']! * 3) +              // Likes reçus (3 pts chacune)
+                        (stats['followers']! * 8) +          // Followers (8 pts chacun)
+                        (stats['viewed_videos']! * 1) +      // Vidéos vues (1 pt chacune)
+                        (stats['saved_videos']! * 2) +       // Vidéos sauvées (2 pts chacune)
+                        (stats['shared_videos']! * 5);       // Partages (5 pts chacun)
+    
+    // Déterminer le nouveau palier personnel
+    Palier? newPalier = paliers.first;
+    for (final p in paliers.reversed) {
+      if (newScore >= p.seuil) {
+        newPalier = p;
+        break;
+      }
+    }
+    
+    final int newLevel = paliers.indexOf(newPalier ?? paliers.first) + 1;
+    
+    // Sauvegarder les données personnelles de cet utilisateur
+    await prefs.setInt('personal_score_$userID', newScore);
+    await prefs.setInt('personal_level_$userID', newLevel);
+    await prefs.setString('personal_level_name_$userID', newPalier?.nomFr ?? 'Le Débutant');
+    await prefs.setString('personal_level_arabic_$userID', newPalier?.nomAr ?? 'المُبتدئ (Al-Mubtadi)');
+    
+    setState(() {
+      _personalScore = newScore;
+      _personalLevel = newLevel;
+      _personalLevelName = newPalier?.nomFr ?? 'Le Débutant';
+      _personalLevelArabic = newPalier?.nomAr ?? 'المُبتدئ (Al-Mubtadi)';
+    });
+    
+    print('🏆 Palier personnel mis à jour pour $userID: $_personalLevelName (Score: $_personalScore)');
   }
 
   Widget _statItem(String label, int value) {
@@ -619,16 +694,10 @@ Rejoins notre communauté ! 🤲''';
   }
 
   void _showProgressionDialog(BuildContext context, Map<String, int> stats) {
-    // Score basé sur les vraies statistiques de l'utilisateur
-    // Calcul du score : vidéos uploadées + likes + followers
-    final int videosCount = stats['videos'] ?? 0; // Nombre de vidéos uploadées
-    final int likesCount = stats['likes'] ?? 0;   // Nombre de likes reçus
-    final int followersCount = stats['followers'] ?? 0; // Nombre de followers
+    // Utiliser les données personnelles calculées
+    final int score = _personalScore;
     
-    // Formule de calcul du score (ajustable selon vos critères)
-    final int score = (videosCount * 10) + (likesCount * 2) + (followersCount * 5);
-    
-    // Déterminer le palier actuel et le prochain
+    // Déterminer le palier actuel et le prochain POUR CET UTILISATEUR
     Palier? palierActuel;
     Palier? prochainPalier;
     int seuilPrec = 0;
@@ -642,6 +711,7 @@ Rejoins notre communauté ! 🤲''';
         break;
       }
     }
+    
     final int seuilNext = prochainPalier?.seuil ?? paliers.last.seuil;
     final int denom = (seuilNext - seuilPrec).clamp(1, 1 << 30);
     final double progress = (score - seuilPrec) / denom;
@@ -658,13 +728,13 @@ Rejoins notre communauté ! 🤲''';
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // En-tête
+                // En-tête personnalisé
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Ma Progression',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.orange),
+                      'Ma Progression Personnelle',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.orange),
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
@@ -674,39 +744,61 @@ Rejoins notre communauté ! 🤲''';
                 ),
                 const SizedBox(height: 16),
 
-                // Informations sur le score et palier actuel
+                // Informations personnelles sur le score
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.orange.shade200),
+                    gradient: LinearGradient(
+                      colors: [Colors.orange.shade50, Colors.orange.shade100],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.orange.shade300),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Score actuel: $score points',
+                        '🏆 Votre palier actuel',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange.shade800,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        _personalLevelArabic,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.orange.shade700,
                         ),
                       ),
-                      SizedBox(height: 4),
                       Text(
-                        'Palier actuel: ${palierActuel?.nomFr ?? "Aucun palier atteint"}',
+                        _personalLevelName,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.orange.shade600,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Score personnel: $_personalScore points',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.orange.shade600,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange.shade700,
                         ),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Détail: ${videosCount} vidéos (${videosCount * 10} pts) + ${likesCount} likes (${likesCount * 2} pts) + ${followersCount} abonnés (${followersCount * 5} pts)',
+                        'Détail: ${stats['videos']} vidéos (${stats['videos']! * 15} pts) + ${stats['likes']} likes (${stats['likes']! * 3} pts) + ${stats['followers']} abonnés (${stats['followers']! * 8} pts) + ${stats['viewed_videos']} vues (${stats['viewed_videos']! * 1} pts)',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           color: Colors.grey.shade600,
                         ),
                       ),
@@ -715,7 +807,7 @@ Rejoins notre communauté ! 🤲''';
                 ),
                 const SizedBox(height: 16),
 
-                // Jauge de progression
+                // Jauge de progression personnelle
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -724,27 +816,27 @@ Rejoins notre communauté ! 🤲''';
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
                       value: palierDebloque ? progress.clamp(0, 1) : 0,
-                      minHeight: 8,
+                      minHeight: 10,
                       backgroundColor: Colors.grey.shade300,
-                      color: palierDebloque ? Colors.orange : Colors.grey,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       palierDebloque
                           ? (prochainPalier != null
-                              ? 'Prochain palier : ${prochainPalier.nomFr} ($score/${prochainPalier.seuil})'
-                              : 'Tous les paliers sont débloqués !')
-                          : 'Débloque le premier palier en partageant 1 vidéo.',
+                              ? 'Prochain palier : ${prochainPalier.nomFr} ($_personalScore/${prochainPalier.seuil})'
+                              : 'Félicitations ! Vous avez atteint le niveau maximum !')
+                          : 'Commencez à partager du contenu pour débloquer votre premier palier.',
                       style: TextStyle(fontSize: 13, color: palierDebloque ? Colors.orange : Colors.grey),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
 
-                // Liste des paliers
+                // Liste des paliers avec l'état personnel
                 const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Paliers',
+                  child: Text('Tous les paliers disponibles',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange)),
                 ),
                 const SizedBox(height: 10),
@@ -753,22 +845,30 @@ Rejoins notre communauté ! 🤲''';
                     itemCount: paliers.length,
                     itemBuilder: (context, i) {
                       final p = paliers[i];
-                      final unlocked = score >= p.seuil;
+                      final unlocked = _personalScore >= p.seuil;
+                      final isCurrent = p.nomFr == _personalLevelName;
+                      
                       return Container(
                         margin: const EdgeInsets.symmetric(vertical: 4),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: unlocked ? Colors.orange.shade50 : Colors.grey.shade200,
+                          color: isCurrent 
+                              ? Colors.orange.shade100
+                              : (unlocked ? Colors.orange.shade50 : Colors.grey.shade200),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: unlocked ? Colors.orange : Colors.grey.shade400,
-                            width: 1,
+                            color: isCurrent 
+                                ? Colors.orange.shade500
+                                : (unlocked ? Colors.orange.shade300 : Colors.grey.shade400),
+                            width: isCurrent ? 2 : 1,
                           ),
                         ),
                         child: Row(
                           children: [
-                            Icon(unlocked ? Icons.verified : Icons.lock_outline,
-                                color: unlocked ? Colors.orange : Colors.grey),
+                            Icon(
+                              isCurrent ? Icons.star : (unlocked ? Icons.verified : Icons.lock_outline),
+                              color: isCurrent ? Colors.orange.shade600 : (unlocked ? Colors.orange : Colors.grey)
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -778,16 +878,16 @@ Rejoins notre communauté ! 🤲''';
                                       style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: unlocked ? Colors.orange : Colors.grey)),
-                                  Text(p.nomFr,
+                                          color: isCurrent ? Colors.orange.shade700 : (unlocked ? Colors.orange : Colors.grey))),
+                                  Text(p.nomFr + (isCurrent ? ' (ACTUEL)' : ''),
                                       style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: unlocked ? Colors.orange.shade700 : Colors.grey.shade600)),
+                                          color: isCurrent ? Colors.orange.shade600 : (unlocked ? Colors.orange.shade700 : Colors.grey.shade600))),
                                   Text(p.desc,
                                       style: TextStyle(
                                           fontSize: 12,
-                                          color: unlocked ? Colors.grey.shade700 : Colors.grey.shade500)),
+                                          color: isCurrent ? Colors.orange.shade500 : (unlocked ? Colors.grey.shade700 : Colors.grey.shade500))),
                                 ],
                               ),
                             ),
@@ -795,7 +895,7 @@ Rejoins notre communauté ! 🤲''';
                                 style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: unlocked ? Colors.orange : Colors.grey)),
+                                    color: isCurrent ? Colors.orange.shade600 : (unlocked ? Colors.orange : Colors.grey))),
                           ],
                         ),
                       );
@@ -944,13 +1044,18 @@ Rejoins notre communauté ! 🤲''';
 
                         const SizedBox(height: 24),
 
-                        // Stats
+                        // Stats avec calcul automatique du palier personnel
                         FutureBuilder<Map<String, int>>(
                           future: _statsFuture,
                           builder: (context, snapshotStats) {
-                            final stats = snapshotStats.data ?? {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0};
-                            // Mettre à jour les stats courantes pour la progression
+                            final stats = snapshotStats.data ?? {'likes': 0, 'followers': 0, 'following': 0, 'videos': 0, 'viewed_videos': 0, 'saved_videos': 0, 'shared_videos': 0};
                             _currentStats = stats;
+                            
+                            // Calculer le palier personnel automatiquement
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              _calculatePersonalScore(stats);
+                            });
+                            
                             return Column(
                               children: [
                                 Row(
@@ -961,14 +1066,51 @@ Rejoins notre communauté ! 🤲''';
                                     _statItemWithNotif('Amis', stats['followers'] ?? 0, hasNotification: (stats['followers'] ?? 0) > 0),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
-                                // Affichage du score calculé pour les paliers
-                                Text(
-                                  'Score paliers: ${(stats['videos']! * 10) + (stats['likes']! * 2) + (stats['followers']! * 5)}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.orange,
-                                    fontWeight: FontWeight.w600,
+                                const SizedBox(height: 12),
+                                
+                                // Affichage du palier personnel actuel
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [Colors.orange.shade100, Colors.orange.shade50],
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.orange.shade300),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        _personalLevelArabic,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.orange.shade700,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      Text(
+                                        _personalLevelName,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.orange.shade600,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Score personnel: $_personalScore points',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.orange.shade500,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -997,7 +1139,7 @@ Rejoins notre communauté ! 🤲''';
                         const SizedBox(height: 12),
 
                         // Bouton Amis avec icône de notification
-                        _orangeButton(
+                        _greenButton(
                           icon: Icons.people, 
                           label: 'Mes amis', 
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FriendsPage())),
@@ -1012,148 +1154,15 @@ Rejoins notre communauté ! 🤲''';
                         ),
                         const SizedBox(height: 12),
 
-                        // Ajouter un ami (système YouTube-style)
                         _greenButton(
-                          icon: Icons.person_add,
-                          label: 'Ajouter un ami',
-                          onTap: () async {
-                            final controller = TextEditingController();
-                            final result = await showDialog<String?>(
-                              context: context,
-                              builder: (_) => AlertDialog(
-                                title: const Text('🤝 Ajouter un ami'),
-                                content: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Text(
-                                      'Envoyez une demande d\'ami pour être notifié de leurs nouvelles vidéos !',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    UserAutocompleteField(
-                                      controller: controller,
-                                      hintText: "Nom d'utilisateur à ajouter",
-                                      onSelected: (username) {
-                                        controller.text = username;
-                                      },
-                                    ),
-                                  ],
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, null), 
-                                    child: const Text('Annuler')
-                                  ),
-                                  ElevatedButton.icon(
-                                    onPressed: () => Navigator.pop(context, 'friend_request'),
-                                    icon: const Icon(Icons.send),
-                                    label: const Text('Envoyer demande'),
-                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                                  ),
-                                ],
-                              ),
+                          icon: Icons.bookmark,
+                          label: 'Mes vidéos enregistrées',
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => SavedVideosPage()),
                             );
-                            
-                            if (result == 'friend_request' && controller.text.trim().isNotEmpty) {
-                              final target = controller.text.trim();
-                              
-                              // Afficher loading
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (_) => const Center(child: CircularProgressIndicator()),
-                              );
-                              
-                              try {
-                                final success = await FriendsService.sendFriendRequest(target);
-                                if (!mounted) return;
-                                
-                                Navigator.pop(context); // Fermer loading
-                                
-                                if (success) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('✅ Demande d\'ami envoyée à $target'),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('❌ Impossible d\'envoyer la demande à $target'),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (!mounted) return;
-                                Navigator.pop(context); // Fermer loading
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('❌ Erreur: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
-                            }
                           },
                         ),
-                        const SizedBox(height: 12),
-
-                        // Se désabonner
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              final controller = TextEditingController();
-                              final ok = await showDialog<bool?>(
-                                context: context,
-                                builder: (_) => AlertDialog(
-                                  title: const Text('Se désabonner'),
-                                  content: UserAutocompleteField(
-                                    controller: controller,
-                                    hintText: "Nom d'utilisateur à désabonner",
-                                    onSelected: (username) {
-                                      controller.text = username;
-                                    },
-                                  ),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-                                    TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Désabonner')),
-                                  ],
-                                ),
-                              );
-                              if (!mounted) return;
-                              if (ok == true && controller.text.trim().isNotEmpty) {
-                                final target = controller.text.trim();
-                                final res = await unfollowUserApi(target);
-                                if (res['success'] == true) {
-                                  // Forcer une reconstruction complète du widget
-                                  setState(() {
-                                    // Simplement déclencher un rebuild
-                                  });
-                                  // Recréer la Future après setState()
-                                  _statsFuture = fetchUserStats();
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Désabonné de $target')));
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible: ${res['message']}')));
-                                }
-                              }
-                            },
-                            icon: const Icon(Icons.person_off, color: Colors.white),
-                            label: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              child: Text('Se désabonner', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: green,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              minimumSize: const Size(double.infinity, 50),
-                              elevation: 0,
-                            ),
-                          ),
-                        ),
-
                         const SizedBox(height: 12),
 
                         // Déconnexion et suppression

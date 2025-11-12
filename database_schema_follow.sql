@@ -204,35 +204,3 @@ END$$
 
 DELIMITER ;
 
--- ==========================================
--- REQUÊTES UTILES POUR TESTS
--- ==========================================
-
--- Compter tous les follows
--- SELECT COUNT(*) as total_follows FROM follows;
-
--- Top utilisateurs les plus suivis
--- SELECT u.username, COUNT(f.to_user_id) as followers_count
--- FROM users u
--- JOIN follows f ON u.id = f.to_user_id
--- GROUP BY u.id, u.username
--- ORDER BY followers_count DESC
--- LIMIT 10;
-
--- Utilisateurs qui suivent le plus de personnes
--- SELECT u.username, COUNT(f.from_user_id) as following_count
--- FROM users u
--- JOIN follows f ON u.id = f.from_user_id
--- GROUP BY u.id, u.username
--- ORDER BY following_count DESC
--- LIMIT 10;
-
--- Relations de suivi mutuel
--- SELECT 
---     u1.username as user1,
---     u2.username as user2
--- FROM follows f1
--- JOIN follows f2 ON f1.from_user_id = f2.to_user_id AND f1.to_user_id = f2.from_user_id
--- JOIN users u1 ON f1.from_user_id = u1.id
--- JOIN users u2 ON f1.to_user_id = u2.id
--- WHERE f1.from_user_id < f1.to_user_id; -- Éviter les doublons

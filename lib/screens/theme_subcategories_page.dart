@@ -427,7 +427,7 @@ class _ThemeSubcategoriesPageState extends State<ThemeSubcategoriesPage> {
       case 'Ramadan':
         return Icons.nightlight;
       case 'Zakat':
-        return Icons.monetization_on;
+        return Icons.fastfood;
       case 'Hajj':
         return Icons.location_on;
       case 'Le Coran':
@@ -489,7 +489,7 @@ class _ThemeSubcategoriesPageState extends State<ThemeSubcategoriesPage> {
       case 'Ramadan':
         return Icons.nightlight_round;
       case 'Zakat':
-        return Icons.attach_money;
+        return Icons.fastfood;
       case 'Hajj':
         return Icons.flight_takeoff;
       case 'Le Coran':

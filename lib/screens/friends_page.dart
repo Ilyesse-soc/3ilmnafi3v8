@@ -1,6 +1,10 @@
 // lib/screens/friends_page.dart
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/friends_service.dart';
 import '../widgets/robust_network_image.dart';
@@ -130,6 +134,68 @@ class _FriendsPageState extends State<FriendsPage> with SingleTickerProviderStat
     }
   }
 
+  // Fonction pour se désabonner d'un utilisateur (issue de profile_screen.dart)
+  Future<Map<String, dynamic>> unfollowUserApi(String targetUsername) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userID = prefs.getString("loggedID");
+    if (userID == null || userID.isEmpty) {
+      return {'success': false, 'message': 'Veuillez vous connecter.'};
+    }
+    
+    // Nettoyer le nom d'utilisateur pour éviter d'envoyer le mot de passe
+    final cleanUserID = userID.split(';')[0].replaceAll(RegExp(r'/'), '');
+    
+    final url = Uri.parse('https://3ilmnafi3.digilocx.fr/api/unfollow');
+    try {
+      final res = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'from': cleanUserID, 'to_username': targetUsername}),
+      );
+      final body = res.body.isNotEmpty ? res.body : '${res.statusCode}';
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        return {'success': true, 'message': body};
+      }
+      return {'success': false, 'message': body};
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<void> _unfollowFriend(Map<String, dynamic> friend) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Se désabonner'),
+        content: Text('Voulez-vous vous désabonner de ${friend['username']} ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('Se désabonner', style: TextStyle(color: Colors.orange)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      setState(() => _isLoading = true);
+      final result = await unfollowUserApi(friend['username']);
+      
+      setState(() => _isLoading = false);
+      
+      if (result['success'] == true) {
+        _showMessage('Vous êtes désabonné de ${friend['username']}');
+        _loadData(); // Recharger les données
+      } else {
+        _showMessage('Erreur: ${result['message']}');
+      }
+    }
+  }
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -239,6 +305,16 @@ class _FriendsPageState extends State<FriendsPage> with SingleTickerProviderStat
           icon: Icon(Icons.more_vert),
           itemBuilder: (context) => [
             PopupMenuItem(
+              value: 'unfollow',
+              child: Row(
+                children: [
+                  Icon(Icons.person_off, color: Colors.orange),
+                  SizedBox(width: 8),
+                  Text('Se désabonner'),
+                ],
+              ),
+            ),
+            PopupMenuItem(
               value: 'remove',
               child: Row(
                 children: [
@@ -250,7 +326,9 @@ class _FriendsPageState extends State<FriendsPage> with SingleTickerProviderStat
             ),
           ],
           onSelected: (value) {
-            if (value == 'remove') {
+            if (value == 'unfollow') {
+              _unfollowFriend(friend);
+            } else if (value == 'remove') {
               _removeFriend(friend);
             }
           },

@@ -310,8 +310,14 @@ class VideoScrollDemo extends StatelessWidget {
       Video(
         id: 'demo_1',
         title: 'Introduction au Tawhid',
+        description: 'Une introduction complète au concept du Tawhid.',
         imageUrl: 'https://via.placeholder.com/300x400?text=Video+1',
         videoUrl: 'uploads/demo_video_1.mp4',
+        url: 'uploads/demo_video_1.mp4',
+        themeId: 'tawhid_theme_id',
+        createdAt: DateTime(2023, 1, 1),
+        authorId: 'demo_uploader_1',
+        authorName: 'Cheikh Ahmed',
         uploader: {
           'id': 'demo_uploader_1',
           'username': 'Cheikh Ahmed',
@@ -326,8 +332,14 @@ class VideoScrollDemo extends StatelessWidget {
       Video(
         id: 'demo_2',
         title: 'Les piliers de l\'Islam',
+        description: 'Présentation des cinq piliers fondamentaux de l\'Islam.',
         imageUrl: 'https://via.placeholder.com/300x400?text=Video+2',
         videoUrl: 'uploads/demo_video_2.mp4',
+        url: 'uploads/demo_video_2.mp4',
+        themeId: 'fiqh_theme_id',
+        createdAt: DateTime(2023, 2, 1),
+        authorId: 'demo_uploader_2',
+        authorName: 'Cheikh Omar',
         uploader: {
           'id': 'demo_uploader_2',
           'username': 'Cheikh Omar',
@@ -342,8 +354,14 @@ class VideoScrollDemo extends StatelessWidget {
       Video(
         id: 'demo_3',
         title: 'L\'importance de la prière',
+        description: 'Pourquoi la prière est essentielle dans la vie du musulman.',
         imageUrl: 'https://via.placeholder.com/300x400?text=Video+3',
         videoUrl: 'uploads/demo_video_3.mp4',
+        url: 'uploads/demo_video_3.mp4',
+        themeId: 'fiqh_theme_id',
+        createdAt: DateTime(2023, 3, 1),
+        authorId: 'demo_uploader_3',
+        authorName: 'Cheikh Youssef',
         uploader: {
           'id': 'demo_uploader_3',
           'username': 'Cheikh Youssef',

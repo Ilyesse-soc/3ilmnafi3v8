@@ -10,6 +10,7 @@ const path = require('path');
 const subcategoryRoute = require('./routes/subcategoryRoute');
 const followRoute = require('./routes/followRoute'); // 👈 ROUTES FOLLOW/UNFOLLOW
 const notificationRoute = require('./routes/notificationRoute'); // 👈 NOUVELLE ROUTE NOTIFICATIONS
+const profileRoute = require('./routes/profileRoute'); // 👈 ROUTES PROFILE LIKE/UNLIKE
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -60,6 +61,9 @@ app.use('/api', followRoute);
 
 // 🔔 Routes notifications (NOUVELLES)
 app.use('/api', notificationRoute);
+
+// ❤️ Routes profile like/unlike (NOUVELLES)
+app.use('/api/profiles', profileRoute);
 
 // ==========================================
 // 👤 ROUTES UTILISATEURS (EXEMPLE DE BASE)

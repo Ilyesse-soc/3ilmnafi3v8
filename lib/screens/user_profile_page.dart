@@ -2,8 +2,9 @@ import 'package:_3ilm_nafi3/models/uploader.dart';
 import 'package:flutter/material.dart';
 
 import '../models/video.dart';
+import '../services/user_stats_service.dart';
 
-// Modèle Palier
+// Modèle Palie                        : 'Débloque le premier palier en gagnant 1 point (uploadez une vidéo = 10 pts).',
 class Palier {
   final int seuil;
   final String nomAr;
@@ -49,16 +50,61 @@ class UserProfilePage extends StatefulWidget {
 }
 
 class _UserProfilePageState extends State<UserProfilePage> {
-  // Données simulées
+  // Données individuelles de l'utilisateur
   List<Video> userVideos = [];
   bool isFollowing = false;
   bool followLoading = false;
   bool isLoading = false;
+  
+  // Statistiques individuelles réelles
+  Map<String, int> userStats = {
+    'videos': 0,
+    'likes': 0,
+    'followers': 0,
+    'following': 0,
+    'score': 0,
+  };
+  
+  @override
+  void initState() {
+    super.initState();
+    _loadUserIndividualStats();
+  }
+
+  /// Charge les vraies statistiques individuelles de cet utilisateur
+  Future<void> _loadUserIndividualStats() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      print('📊 Chargement des stats individuelles pour ${widget.user.username}');
+      
+      // Utiliser l'ID de l'utilisateur du profil (pas l'utilisateur connecté)
+      final userId = widget.user.id;
+      
+      // Récupérer les stats depuis l'API
+      final stats = await UserStatsService.getUserIndividualStats(userId);
+      
+      setState(() {
+        userStats = stats;
+        isLoading = false;
+      });
+      
+      print('✅ Stats chargées pour ${widget.user.username}: $stats');
+    } catch (e) {
+      print('❌ Erreur chargement stats ${widget.user.username}: $e');
+      setState(() {
+        isLoading = false;
+        // Garder les stats par défaut (0 partout)
+      });
+    }
+  }
 
   void followUser() => setState(() => isFollowing = true);
   void unfollowUser() => setState(() => isFollowing = false);
 
-  // Utilitaires progression
+  // Utilitaires progression basés sur le score réel
   Palier? _nextPalier(int score) {
     for (final p in paliers) {
       if (score < p.seuil) return p;
@@ -69,17 +115,47 @@ class _UserProfilePageState extends State<UserProfilePage> {
   int _prevSeuil(int score) {
     final unlocked = paliers.where((p) => p.seuil <= score).toList();
     return unlocked.isNotEmpty ? unlocked.last.seuil : 0;
-    }
+  }
+
+  /// Widget pour afficher une statistique individuelle
+  Widget _statItem(String label, int value, IconData icon) {
+    return Column(
+      children: [
+        Icon(icon, color: Colors.orange, size: 20),
+        SizedBox(height: 4),
+        Text(
+          '$value',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.orange.shade800,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.grey.shade600,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final score = userVideos.length;
+    // Utiliser le VRAI score individuel de l'utilisateur
+    final score = userStats['score'] ?? 0;
+    final videosCount = userStats['videos'] ?? 0;
+    final likesCount = userStats['likes'] ?? 0;
+    final followersCount = userStats['followers'] ?? 0;
+    
     final prochainPalier = _nextPalier(score);
     final seuilPrec = _prevSeuil(score);
     final seuilNext = prochainPalier?.seuil ?? paliers.last.seuil;
     final denom = (seuilNext - seuilPrec).clamp(1, 1 << 30); // éviter /0
     final progress = (score - seuilPrec) / denom;
-  final palierDebloque = score >= 10;
+    final palierDebloque = score >= 1; // Premier palier à 1 point
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profil utilisateur')),
@@ -131,6 +207,60 @@ class _UserProfilePageState extends State<UserProfilePage> {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
+            const SizedBox(height: 8),
+
+            // Statistiques individuelles réelles
+            if (isLoading)
+              CircularProgressIndicator(color: Colors.orange)
+            else
+              Container(
+                padding: EdgeInsets.all(12),
+                margin: EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.orange.shade200),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'Statistiques individuelles',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.orange.shade800,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _statItem('Vidéos', videosCount, Icons.video_library),
+                        _statItem('Likes', likesCount, Icons.favorite),
+                        _statItem('Abonnés', followersCount, Icons.people),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Score total: $score points',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.orange.shade600,
+                      ),
+                    ),
+                    Text(
+                      'Détail: $videosCount vidéos (${videosCount * 10} pts) + $likesCount likes (${likesCount * 2} pts) + $followersCount abonnés (${followersCount * 5} pts)',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey.shade600,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+
             const SizedBox(height: 12),
 
             // Bloc paliers
@@ -154,7 +284,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         ? (prochainPalier != null
                             ? 'Prochain palier : ${prochainPalier.nomFr} ($score/${prochainPalier.seuil})'
                             : 'Tous les paliers sont débloqués !')
-                        : 'Débloque le premier palier en partageant 10 vidéos.',
+                        : 'Débloque le premier palier en gagnant 1 point (uploadez une vidéo = 10 pts).',
                     style: TextStyle(fontSize: 13, color: palierDebloque ? Colors.orange : Colors.grey),
                   ),
                   const SizedBox(height: 10),

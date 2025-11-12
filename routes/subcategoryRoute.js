@@ -14,7 +14,8 @@ const subcategoriesData = {
     { id: 8, name: "Le shirk caché", themeId: 1 },
     { id: 9, name: "L'aveux et le désaveu", themeId: 1 },
     { id: 10, name: "Tawhid dans le coran", themeId: 1 },
-    { id: 11, name: "Tawhid dans la Sunna", themeId: 1 }
+    { id: 11, name: "Tawhid dans la Sunna", themeId: 1 },
+    { id: 12, name: "Autre", themeId: 1 },
   ],
   2: [ // Science
     { id: 12, name: "Intention", themeId: 2 },
@@ -34,9 +35,10 @@ const subcategoriesData = {
     { id: 26, name: "Le rôle des savants", themeId: 2 },
     { id: 27, name: "La transmission de la science et la préservation du savoir", themeId: 2 },
     { id: 28, name: "Conseils", themeId: 2 },
-    { id: 29, name: "Repentir", themeId: 2 }
+    { id: 29, name: "Autre", themeId: 2 },
   ],
-  3: [ // Prière
+  3: [ // Prière (ordre corrigé : Intention puis Les ablutions)
+    { id: 29, name: "Intention", themeId: 3 },
     { id: 30, name: "Les ablutions", themeId: 3 },
     { id: 31, name: "Le ghusl (lavage)", themeId: 3 },
     { id: 32, name: "Le Tayammum", themeId: 3 },
@@ -51,7 +53,7 @@ const subcategoriesData = {
     { id: 41, name: "Salat Doha (jour montant)", themeId: 3 },
     { id: 42, name: "Salat al koussouf (éclipse)", themeId: 3 },
     { id: 43, name: "Prière du voyageur", themeId: 3 },
-    { id: 44, name: "Autre", themeId: 3 }
+    { id: 44, name: "Autre", themeId: 3 },
   ],
   4: [ // Ramadan
     { id: 44, name: "Les 10 dernières nuits", themeId: 4 },
@@ -60,7 +62,7 @@ const subcategoriesData = {
     { id: 47, name: "Le Sahur", themeId: 4 },
     { id: 48, name: "La coupure du jeûne", themeId: 4 },
     { id: 49, name: "Prière de nuit pendant le ramadan", themeId: 4 },
-    { id: 50, name: "Autre", themeId: 4 }
+    { id: 50, name: "Autre", themeId: 4 },
   ],
   5: [ // Zakat
     { id: 51, name: "Al-Fitr (nourriture)", themeId: 5 },
@@ -68,7 +70,7 @@ const subcategoriesData = {
     { id: 53, name: "Différence entre zakat et sadaqah", themeId: 5 },
     { id: 54, name: "Erreurs courantes dans les zakat", themeId: 5 },
     { id: 55, name: "Nissab (seuil minimum)", themeId: 5 },
-    { id: 56, name: "Autre", themeId: 5 }
+    { id: 56, name: "Autre", themeId: 5 },
   ],
   6: [ // Hajj
     { id: 57, name: "Le grand pèlerinage (Hajj)", themeId: 6 },
@@ -80,7 +82,7 @@ const subcategoriesData = {
     { id: 63, name: "Hajj de la Femme", themeId: 6 },
     { id: 64, name: "Récompense et mérite du hajj", themeId: 6 },
     { id: 65, name: "Les 10 premiers jours de Dhoul Hijja", themeId: 6 },
-    { id: 66, name: "Autre", themeId: 6 }
+    { id: 66, name: "Autre", themeId: 6 },
   ],
   7: [ // Le Coran
     { id: 67, name: "Récitation", themeId: 7 },
@@ -91,7 +93,7 @@ const subcategoriesData = {
     { id: 72, name: "Ruqyah, le Coran et la guérison", themeId: 7 },
     { id: 73, name: "Mérite de la lecture du Coran", themeId: 7 },
     { id: 74, name: "Miracle linguistiques et scientifique du Coran", themeId: 7 },
-    { id: 75, name: "Autre", themeId: 7 }
+    { id: 75, name: "Autre", themeId: 7 },
   ],
   8: [ // La Sunna
     { id: 76, name: "Hadith Qudsi", themeId: 8 },
@@ -105,7 +107,7 @@ const subcategoriesData = {
     { id: 84, name: "Sunan Tirmidhi", themeId: 8 },
     { id: 85, name: "Sunan As sughra (Nasa'i)", themeId: 8 },
     { id: 86, name: "Sunan Ibn Maja", themeId: 8 },
-    { id: 87, name: "Autre", themeId: 8 }
+    { id: 87, name: "Autre", themeId: 8 },
   ],
   9: [ // Prophètes
     { id: 88, name: "Messagers", themeId: 9 },
@@ -116,9 +118,10 @@ const subcategoriesData = {
     { id: 93, name: "Messager Moussa", themeId: 9 },
     { id: 94, name: "Messager Issa", themeId: 9 },
     { id: 95, name: "Différence entre Prophète et Messager", themeId: 9 },
-    { id: 96, name: "Autre", themeId: 9 }
+    { id: 96, name: "Autre", themeId: 9 },
   ],
   10: [ // 73 Sectes
+    { id: 96, name: "Al Qadiriyya", themeId: 10 },
     { id: 97, name: "Al Ikhwan", themeId: 10 },
     { id: 98, name: "Khawarij", themeId: 10 },
     { id: 99, name: "Al rafidah/ Chiite", themeId: 10 },
@@ -130,7 +133,8 @@ const subcategoriesData = {
     { id: 105, name: "As soufiya", themeId: 10 },
     { id: 106, name: "Al isma'ilia Batiniya", themeId: 10 },
     { id: 107, name: "Al qur'aniyyun", themeId: 10 },
-    { id: 108, name: "Autre", themeId: 10 }
+    { id: 108, name: "Autre", themeId: 10 },
+    
   ],
   10: [ // Compagnons
     { id: 84, name: "Définition de sahabi", themeId: 10 },
@@ -140,7 +144,8 @@ const subcategoriesData = {
     { id: 88, name: "Othman Ibn Affan", themeId: 10 },
     { id: 89, name: "Ali Ibn Abu Talib", themeId: 10 },
     { id: 90, name: "Vertus des compagnons", themeId: 10 },
-    { id: 91, name: "Les femmes parmi les compagnons", themeId: 10 }
+    { id: 91, name: "Les femmes parmi les compagnons", themeId: 10 },
+    { id: 92, name: "Autre", themeId: 10 },
   ],
   11: [ // Les innovations
     { id: 92, name: "Définition de l'innovation", themeId: 11 },
@@ -149,12 +154,14 @@ const subcategoriesData = {
     { id: 95, name: "Danger de l'innovation", themeId: 11 },
     { id: 96, name: "Bonne innovation ?", themeId: 11 },
     { id: 97, name: "Fêtes innové", themeId: 11 },
-    { id: 98, name: "Réfuter les innovateurs", themeId: 11 }
+    { id: 98, name: "Réfuter les innovateurs", themeId: 11 },
+    { id: 99, name: "Autre", themeId: 11 },
   ],
   12: [ // Les Savants
     { id: 99, name: "Statut du savant en Islam", themeId: 12 },
     { id: 100, name: "Savants de la sunnah", themeId: 12 },
-    { id: 101, name: "Les grands savants dans l'Islam", themeId: 12 }
+    { id: 101, name: "Les grands savants dans l'Islam", themeId: 12 },
+    { id: 102, name: "Autre", themeId: 12 },
   ],
   13: [ // La mort
     { id: 102, name: "Signe de la bonne/ mauvaise fin", themeId: 13 },
@@ -162,7 +169,7 @@ const subcategoriesData = {
     { id: 104, name: "Lavage du mort", themeId: 13 },
     { id: 105, name: "Ce qu'on dit à une personne mourante", themeId: 13 },
     { id: 106, name: "Deuil et condoléances", themeId: 13 },
-    { id: 107, name: "Rites interdits", themeId: 13 }
+    { id: 107, name: "Autre", themeId: 13 },
   ],
   14: [ // La tombe
     { id: 108, name: "Al barzakh", themeId: 14 },
@@ -171,7 +178,8 @@ const subcategoriesData = {
     { id: 111, name: "Invocation pour les morts", themeId: 14 },
     { id: 112, name: "Châtiment de la tombe", themeId: 14 },
     { id: 113, name: "Questions des Anges", themeId: 14 },
-    { id: 114, name: "Les interdictions autour des tombes", themeId: 14 }
+    { id: 114, name: "Les interdictions autour des tombes", themeId: 14 },
+    { id: 115, name: "Autre", themeId: 14 },
   ],
   15: [ // Le jour dernier
     { id: 115, name: "Le rassemblement", themeId: 15 },
@@ -179,13 +187,15 @@ const subcategoriesData = {
     { id: 117, name: "La résurrection", themeId: 15 },
     { id: 118, name: "Le paradis et l'enfer", themeId: 15 },
     { id: 119, name: "L'intercession", themeId: 15 },
-    { id: 120, name: "Le sirat (pont)", themeId: 15 }
+    { id: 120, name: "Le sirat (pont)", themeId: 15 },
+    { id: 121, name: "Autre", themeId: 15 },
   ],
   16: [ // Les 4 Imams
     { id: 121, name: "Abou Hanifa", themeId: 16 },
     { id: 122, name: "Malik ibn Anas", themeId: 16 },
     { id: 123, name: "Ach chafi3i", themeId: 16 },
-    { id: 124, name: "Ahmed ibn Hanbal", themeId: 16 }
+    { id: 124, name: "Ahmed ibn Hanbal", themeId: 16 },
+    { id: 125, name: "Autre", themeId: 16 },
   ],
   17: [ // Les Anges
     { id: 125, name: "Création des anges", themeId: 17 },
@@ -197,7 +207,7 @@ const subcategoriesData = {
     { id: 131, name: "Les anges dans les assemblées de dhikr", themeId: 17 },
     { id: 132, name: "Les anges le jour du jugement", themeId: 17 },
     { id: 133, name: "Les anges et le nouveau né", themeId: 17 },
-    { id: 134, name: "Amour pour les anges", themeId: 17 }
+    { id: 134, name: "Autre", themeId: 17 },
   ],
   18: [ // Les Djinns
     { id: 135, name: "Création des Djinns", themeId: 18 },
@@ -205,7 +215,8 @@ const subcategoriesData = {
     { id: 137, name: "Possession", themeId: 18 },
     { id: 138, name: "Protection contre les Djinns", themeId: 18 },
     { id: 139, name: "Ruqya", themeId: 18 },
-    { id: 140, name: "Sorcellerie", themeId: 18 }
+    { id: 140, name: "Sorcellerie", themeId: 18 },
+    { id: 141, name: "Autre", themeId: 18 },
   ],
   19: [ // Les gens du livre
     { id: 141, name: "Torah (Moussa)", themeId: 19 },
@@ -215,14 +226,16 @@ const subcategoriesData = {
     { id: 145, name: "Mariage avec une femme des gens du livre", themeId: 19 },
     { id: 146, name: "Nourriture des gens du livre", themeId: 19 },
     { id: 147, name: "Conversion des gens du livre à l'islam", themeId: 19 },
-    { id: 148, name: "Relation et comportement avec les gens du livre", themeId: 19 }
+    { id: 148, name: "Relation et comportement avec les gens du livre", themeId: 19 },
+    { id: 149, name: "Autre", themeId: 19 },
   ],
   20: [ // 99 Noms
     { id: 149, name: "Mérite de les apprendre", themeId: 20 },
     { id: 150, name: "Noms liés à la puissance", themeId: 20 },
     { id: 151, name: "Noms liés à la miséricorde", themeId: 20 },
     { id: 152, name: "Noms liés à la connaissance", themeId: 20 },
-    { id: 153, name: "Définition des noms parfaits", themeId: 20 }
+    { id: 153, name: "Définition des noms parfaits", themeId: 20 },
+    { id: 154, name: "Autre", themeId: 20 },
   ],
   21: [ // Femmes
     { id: 154, name: "Statut de la femme en islam", themeId: 21 },
@@ -234,7 +247,8 @@ const subcategoriesData = {
     { id: 160, name: "Lochies", themeId: 21 },
     { id: 161, name: "La femme et l'héritage", themeId: 21 },
     { id: 162, name: "Comportement et pudeur", themeId: 21 },
-    { id: 163, name: "L'habillement", themeId: 21 }
+    { id: 163, name: "L'habillement", themeId: 21 },
+    { id: 164, name: "Autre", themeId: 21 },
   ],
   22: [ // Voyage
     { id: 164, name: "Voyage licite/ illicite", themeId: 22 },
@@ -242,7 +256,8 @@ const subcategoriesData = {
     { id: 166, name: "Voyage pour Omra/ Hajj", themeId: 22 },
     { id: 167, name: "Prière du voyageur", themeId: 22 },
     { id: 168, name: "Voyage sans mahram (femme)", themeId: 22 },
-    { id: 169, name: "Comportement du voyageur", themeId: 22 }
+    { id: 169, name: "Comportement du voyageur", themeId: 22 },
+    { id: 170, name: "Autre", themeId: 22 },
   ],
   23: [ // Signes
     { id: 170, name: "Dajjal", themeId: 23 },
@@ -253,7 +268,8 @@ const subcategoriesData = {
     { id: 175, name: "Le désert devient vert", themeId: 23 },
     { id: 176, name: "Retour de Issa", themeId: 23 },
     { id: 177, name: "Signes majeurs", themeId: 23 },
-    { id: 178, name: "Signes mineurs", themeId: 23 }
+    { id: 178, name: "Signes mineurs", themeId: 23 },
+    { id: 179, name: "Autre", themeId: 23 },
   ],
   24: [ // Adkars
     { id: 179, name: "Invocation prophétique authentique", themeId: 24 },
@@ -273,7 +289,8 @@ const subcategoriesData = {
     { id: 193, name: "En ce levant", themeId: 24 },
     { id: 194, name: "Avant un rapport", themeId: 24 },
     { id: 195, name: "Endettement", themeId: 24 },
-    { id: 196, name: "Bon comportement dans l'invocation", themeId: 24 }
+    { id: 196, name: "Bon comportement dans l'invocation", themeId: 24 },
+    { id: 197, name: "Autre", themeId: 24 },
   ],
   25: [ // Mariage
     { id: 197, name: "Le tuteur", themeId: 25 },
@@ -291,28 +308,34 @@ const subcategoriesData = {
     { id: 209, name: "Polygamie", themeId: 25 },
     { id: 210, name: "Résolution des conflits conjugaux", themeId: 25 },
     { id: 211, name: "Divorce", themeId: 25 },
-    { id: 212, name: "Les mariages du Prophète et ses enseignements", themeId: 25 }
+    { id: 212, name: "Les mariages du Prophète et ses enseignements", themeId: 25 },
+    { id: 213, name: "Autre", themeId: 25 },
   ],
   26: [ // 2 fêtes
     { id: 213, name: "Aïd Al adha", themeId: 26 },
-    { id: 214, name: "Aïd Al Fitr", themeId: 26 }
+    { id: 214, name: "Aïd Al Fitr", themeId: 26 },
+    { id: 215, name: "Autre", themeId: 26 },
   ],
   27: [ // Jours importants
     { id: 215, name: "Vendredi", themeId: 27 },
     { id: 216, name: "3arafat", themeId: 27 },
-    { id: 217, name: "3achoura", themeId: 27 }
+    { id: 217, name: "3achoura", themeId: 27 },
+    { id: 218, name: "Autre", themeId: 27 },
   ],
   28: [ // Hijra
     { id: 218, name: "Hijra du Prophète", themeId: 28 },
     { id: 219, name: "Hijra obligatoire", themeId: 28 },
-    { id: 220, name: "Hijra recommandée", themeId: 28 }
+    { id: 220, name: "Hijra recommandée", themeId: 28 },
+    { id: 222, name: "Autre", themeId: 28 },
   ],
   29: [ // Djihad
     { id: 221, name: "Jihad contre an nafs (âme)", themeId: 29 },
     { id: 222, name: "Jihad contre ash shaytan (diable)", themeId: 29 },
     { id: 223, name: "Jihad contre les mécréants et hypocrites", themeId: 29 },
     { id: 224, name: "Jihad talab (offensif)", themeId: 29 },
-    { id: 225, name: "Jihad difa' (défensif)", themeId: 29 }
+    { id: 225, name: "Jihad difa' (défensif)", themeId: 29 },
+    { id: 226, name: "Autre", themeId: 29 },
+    
   ],
   30: [ // Gouverneurs musulmans
     { id: 226, name: "L'obéissance au gouverneur", themeId: 30 },
@@ -321,7 +344,8 @@ const subcategoriesData = {
     { id: 229, name: "Le serment d'allégeance (al-bay'ah)", themeId: 30 },
     { id: 230, name: "L'ordre et la sécurité dans la shari'ah", themeId: 30 },
     { id: 231, name: "Jugement sur la critique publique des gouvernements", themeId: 30 },
-    { id: 232, name: "Les dirigeants dans le Coran et la Sunna", themeId: 30 }
+    { id: 232, name: "Les dirigeants dans le Coran et la Sunna", themeId: 30 },
+    { id: 233, name: "Autre", themeId: 30 },
   ],
   31: [ // Transactions
     { id: 233, name: "Définition des transactions islamiques", themeId: 31 },
@@ -347,7 +371,8 @@ const subcategoriesData = {
     { id: 253, name: "Contrats modernes (leasing)", themeId: 31 },
     { id: 254, name: "Transactions avec non-musulmans", themeId: 31 },
     { id: 255, name: "Interdits du marché", themeId: 31 },
-    { id: 256, name: "Droits du client et vendeur", themeId: 31 }
+    { id: 256, name: "Droits du client et vendeur", themeId: 31 },
+    { id: 257, name: "Autre", themeId: 31 },
   ]
 };
 

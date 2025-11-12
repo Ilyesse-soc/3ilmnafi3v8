@@ -1,7 +1,6 @@
 import 'package:_3ilm_nafi3/screens/admin_page.dart';
 import 'package:_3ilm_nafi3/screens/admin_video_page.dart';
 import 'package:_3ilm_nafi3/screens/discover_islam_page.dart';
-// Make sure the file discover_islam_page.dart exists and contains a DiscoverIslamPage widget.
 import 'package:_3ilm_nafi3/screens/home_screen.dart';
 import 'package:_3ilm_nafi3/screens/lives_series_page.dart';
 import 'package:_3ilm_nafi3/screens/login_screen.dart';
@@ -12,13 +11,22 @@ import 'package:_3ilm_nafi3/screens/terms_conditions_page.dart';
 import 'package:_3ilm_nafi3/screens/theme_subcategories_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fvp/fvp.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'services/notification_service.dart';
+import 'services/user_service.dart'; // Ajout
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.initialize(); // 🔧 Initialisation notifications
+  
+  // Initialiser FVP pour Windows
+  registerWith();
+  
+  await NotificationService.initialize();
+
+  // Initialiser UserService pour éviter les erreurs null
+  UserService.initializeDemoUser();
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -40,11 +48,14 @@ class MyApp extends StatelessWidget {
         textTheme: GoogleFonts.montserratTextTheme(Theme.of(context).textTheme),
         useMaterial3: true,
       ),
-      home: SplashScreen(),
+      // ✅ Démarrer directement sur MainPage au lieu de SplashScreen
+      home: MainPage(),
       routes: {
         '/home': (context) => MainPage(),
+        '/themes': (context) => MainPage(), // ✅ Route pour les thèmes (page principale)
         '/login': (context) => LoginPage(),
         '/register': (context) => RegisterPage(),
+        '/splash': (context) => SplashScreen(), // ✅ Splash accessible via route si besoin
         '/adminConsole': (context) => AdminPage(),
         '/admin_video_page': (context) => AdminValidationPage(),
         '/page1': (context) => ThemeSubcategoriesPage(
@@ -154,12 +165,13 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  // ✅ Démarrer sur HomeScreen (index 2) au lieu de TermsAndConditionsPage
   int _currentIndex = 2;
 
   final List<Widget> _pages = [
     TermsAndConditionsPage(), // Settings
     DiscoverIslamPage(),      // Découvrir l'Islam
-    HomeScreen(),             // Home
+    HomeScreen(),             // ✅ Page principale avec les thèmes
     LivesSeriesPage(),        // Lives (3ilmTV)
     RequireProfile(),         // Profile
   ];
@@ -184,53 +196,53 @@ class _MainPageState extends State<MainPage> {
         iconSize: 35,
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
-      items: [
-        BottomNavigationBarItem(
-          icon: ImageIcon(
-            AssetImage('assets/images/logo3.png'),
-            color: _currentIndex == 0
-                ? Color(0xFF1C8B6C)
-                : Colors.grey,
-            size: 50,
+        items: [
+          BottomNavigationBarItem(
+            icon: ImageIcon(
+              AssetImage('assets/images/logo3.png'),
+              color: _currentIndex == 0
+                  ? Color(0xFF1C8B6C)
+                  : Colors.grey,
+              size: 50,
+            ),
+            label: 'Settings',
           ),
-          label: 'Settings',
-        ),
-        BottomNavigationBarItem(
-          icon: ImageIcon(
-            AssetImage('assets/images/Dcvrtislam.png'),
-            color: _currentIndex == 1
-                ? Color(0xFF1C8B6C)
-                : Colors.grey,
-            size: 50,
+          BottomNavigationBarItem(
+            icon: ImageIcon(
+              AssetImage('assets/images/Dcvrtislam.png'),
+              color: _currentIndex == 1
+                  ? Color(0xFF1C8B6C)
+                  : Colors.grey,
+              size: 50,
+            ),
+            label: 'Découvrir',
           ),
-          label: 'Découvrir',
-        ),
-        BottomNavigationBarItem(
-          icon: ImageIcon(
-            AssetImage('assets/images/5logo.png'),
-            color: _currentIndex == 2
-                ? Color(0xFF1C8B6C)
-                : Colors.grey,
-            size: 70,
+          BottomNavigationBarItem(
+            icon: ImageIcon(
+              AssetImage('assets/images/5logo.png'),
+              color: _currentIndex == 2
+                  ? Color(0xFF1C8B6C)
+                  : Colors.grey,
+              size: 70,
+            ),
+            label: 'Home',
           ),
-          label: 'Home',
-        ),
-        BottomNavigationBarItem(
-          icon: ImageIcon(
-            AssetImage('assets/images/3ilmtvimg.png'),
-            color: _currentIndex == 3
-                ? Color(0xFF1C8B6C)
-                : Colors.grey,
-            size: 45,
+          BottomNavigationBarItem(
+            icon: ImageIcon(
+              AssetImage('assets/images/3ilmtvimg.png'),
+              color: _currentIndex == 3
+                  ? Color(0xFF1C8B6C)
+                  : Colors.grey,
+              size: 45,
+            ),
+            label: 'Lives',
           ),
-          label: 'Lives',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person),
-          label: 'Profile',
-        ),
-      ],
-    ),
-  );
-}
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -276,7 +276,7 @@ class _MyVideosPageState extends State<MyVideosPage> {
                                 top: 4,
                                 right: 4,
                                 child: IconButton(
-                                  icon: Icon(Icons.cancel, color: Colors.white),
+                                  icon: Icon(Icons.cancel, color: Colors.black),
                                   onPressed:
                                     () => showDialog(
                                       context: context,
